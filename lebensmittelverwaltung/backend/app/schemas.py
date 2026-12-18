@@ -1,0 +1,165 @@
+"""Pydantic-Schemas für Ein- und Ausgabe der REST-API."""
+
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .gtin import is_valid_barcode, normalize_barcode
+
+Unit = Literal["Stk", "g", "kg", "ml", "l", "Pkg"]
+
+
+class LocationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    key: str
+    name: str
+    icon: str
+    sort_order: int
+
+
+class LocationSummary(LocationOut):
+    product_count: int = 0
+    batch_count: int = 0
+    expiring_soon: int = 0  # MHD in den nächsten 3 Tagen
+    expired: int = 0
+
+
+class ProductBase(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    brand: str | None = Field(default=None, max_length=200)
+    image_url: str | None = Field(default=None, max_length=500)
+    package_size: str | None = Field(default=None, max_length=100)
+    unit: Unit = "Stk"
+
+    @field_validator("name")
+    @classmethod
+    def _strip_name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Name darf nicht leer sein")
+        return v
+
+    @field_validator("brand", "package_size", "image_url")
+    @classmethod
+    def _empty_to_none(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        return v or None
+
+    @field_validator("image_url")
+    @classmethod
+    def _https_only(cls, v: str | None) -> str | None:
+        if v and not v.startswith("https://"):
+            raise ValueError("Bild-URL muss mit https:// beginnen")
+        return v
+
+
+class ProductCreate(ProductBase):
+    barcode: str | None = None
+    source: Literal["off", "manual"] = "manual"
+
+    @field_validator("barcode")
+    @classmethod
+    def _check_barcode(cls, v: str | None) -> str | None:
+        if v is None or not v.strip():
+            return None
+        v = normalize_barcode(v)
+        if not is_valid_barcode(v):
+            raise ValueError("Ungültiger Barcode (Prüfziffer falsch)")
+        return v
+
+
+class ProductUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    brand: str | None = Field(default=None, max_length=200)
+    package_size: str | None = Field(default=None, max_length=100)
+    unit: Unit | None = None
+
+
+class BatchOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    product_id: int
+    location_id: int
+    quantity: float
+    best_before: date | None
+    created_at: datetime
+
+
+class ProductOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    barcode: str | None
+    name: str
+    brand: str | None
+    image_url: str | None
+    package_size: str | None
+    unit: str
+    source: str
+    created_at: datetime
+
+
+class ProductWithStock(ProductOut):
+    total_quantity: float = 0
+    next_best_before: date | None = None
+    batches: list[BatchOut] = []
+
+
+class ProductSuggestion(BaseModel):
+    """Vorschlag aus Open Food Facts – noch nicht lokal gespeichert."""
+
+    barcode: str
+    name: str | None = None
+    brand: str | None = None
+    image_url: str | None = None
+    package_size: str | None = None
+
+
+LookupStatus = Literal["local", "found", "not_found", "unavailable", "invalid"]
+
+
+class LookupResult(BaseModel):
+    barcode: str
+    status: LookupStatus
+    product: ProductWithStock | None = None
+    suggestion: ProductSuggestion | None = None
+    from_cache: bool = False
+    message: str | None = None
+
+
+class BookInRequest(BaseModel):
+    product_id: int
+    location_id: int
+    quantity: float = Field(gt=0, le=100000)
+    best_before: date | None = None
+
+
+class ConsumeRequest(BaseModel):
+    quantity: float = Field(gt=0, le=100000)
+
+
+class ConsumeProductRequest(BaseModel):
+    quantity: float = Field(gt=0, le=100000)
+    location_id: int | None = None  # None = alle Lagerorte
+
+
+class ConsumeResult(BaseModel):
+    consumed: float
+    remaining_total: float
+    batches: list[BatchOut]
+
+
+class RevisionOut(BaseModel):
+    revision: int
+
+
+class HealthOut(BaseModel):
+    status: Literal["ok"]
+    version: str
+    database: str

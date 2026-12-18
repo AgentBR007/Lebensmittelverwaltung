@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+lebensmittelverwaltung/backend/.env
+
+# Datenbank (enthält den eigenen Bestand)
+lebensmittelverwaltung/backend/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Node
+lebensmittelverwaltung/frontend/node_modules/
+lebensmittelverwaltung/frontend/dist/
+lebensmittelverwaltung/frontend/dev-dist/
+
+# Sonstiges
+.DS_Store
+*.log

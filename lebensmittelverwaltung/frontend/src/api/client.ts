@@ -1,0 +1,71 @@
+import type {
+  Batch,
+  ConsumeResult,
+  LocationSummary,
+  LookupResult,
+  ProductCreate,
+  ProductWithStock,
+} from './types'
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message)
+  }
+}
+
+// Relativ zur Seite auflösen → funktioniert unter "/" und hinter HA-Ingress
+function apiUrl(path: string): string {
+  return new URL(`api/${path}`, document.baseURI).toString()
+}
+
+async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 10000): Promise<T> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  let res: Response
+  try {
+    res = await fetch(apiUrl(path), {
+      ...init,
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+    })
+  } catch {
+    throw new ApiError('Server nicht erreichbar. Bist du im Heimnetz?', 0)
+  } finally {
+    clearTimeout(timer)
+  }
+  if (res.status === 204) return undefined as T
+  let body: unknown = null
+  try {
+    body = await res.json()
+  } catch {
+    /* leerer oder ungültiger Body */
+  }
+  if (!res.ok) {
+    const detail = (body as { detail?: unknown } | null)?.detail
+    throw new ApiError(typeof detail === 'string' ? detail : `Fehler ${res.status}`, res.status)
+  }
+  return body as T
+}
+
+const json = (data: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(data) })
+
+export const api = {
+  info: () => request<{ version: string; https_port: number | null; certificate_available: boolean }>('info'),
+  revision: () => request<{ revision: number }>('revision', {}, 5000),
+  locations: () => request<LocationSummary[]>('locations'),
+  locationStock: (id: number) => request<ProductWithStock[]>(`locations/${id}/stock`),
+  // Lookup darf länger dauern (Open Food Facts)
+  lookup: (barcode: string) => request<LookupResult>(`products/lookup/${encodeURIComponent(barcode)}`, {}, 15000),
+  product: (id: number) => request<ProductWithStock>(`products/${id}`),
+  createProduct: (data: ProductCreate) => request<ProductWithStock>('products', json(data)),
+  bookIn: (data: { product_id: number; location_id: number; quantity: number; best_before: string | null }) =>
+    request<Batch>('stock', json(data)),
+  consumeBatch: (batchId: number, quantity: number) =>
+    request<Batch | null>(`stock/${batchId}/consume`, json({ quantity })),
+  deleteBatch: (batchId: number) => request<void>(`stock/${batchId}`, { method: 'DELETE' }),
+  consumeProduct: (productId: number, quantity: number, locationId?: number | null) =>
+    request<ConsumeResult>(`products/${productId}/consume`, json({ quantity, location_id: locationId ?? null })),
+}
