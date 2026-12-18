@@ -150,7 +150,8 @@ def test_info_and_certificate(make_client, settings, tmp_path):
     settings.https_port = 8443
     with make_client() as c:
         info = c.get("/api/info").json()
-        assert info == {"version": info["version"], "https_port": 8443, "certificate_available": True}
+        assert info["https_port"] == 8443
+        assert info["certificate_available"] is True
         r = c.get("/api/zertifikat")
         assert r.status_code == 200
         assert r.headers["content-type"].startswith("application/x-x509-ca-cert")

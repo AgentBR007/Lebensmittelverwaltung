@@ -38,9 +38,11 @@ def list_locations(session: Session) -> list[StorageLocation]:
     return list(session.scalars(select(StorageLocation).order_by(StorageLocation.sort_order)))
 
 
-def location_summaries(session: Session, today: date | None = None) -> list[LocationSummary]:
+def location_summaries(
+    session: Session, today: date | None = None, warning_days: int = EXPIRY_WARNING_DAYS
+) -> list[LocationSummary]:
     today = today or date.today()
-    soon = today + timedelta(days=EXPIRY_WARNING_DAYS)
+    soon = today + timedelta(days=warning_days)
     out: list[LocationSummary] = []
     batches = list(session.scalars(select(StockBatch)))
     for loc in list_locations(session):

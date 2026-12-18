@@ -33,6 +33,7 @@ class ProductBase(BaseModel):
     image_url: str | None = Field(default=None, max_length=500)
     package_size: str | None = Field(default=None, max_length=100)
     unit: Unit = "Stk"
+    min_stock: float | None = Field(default=None, ge=0, le=100000)
 
     @field_validator("name")
     @classmethod
@@ -78,6 +79,8 @@ class ProductUpdate(BaseModel):
     brand: str | None = Field(default=None, max_length=200)
     package_size: str | None = Field(default=None, max_length=100)
     unit: Unit | None = None
+    # null oder 0 = Mindestbestand entfernen
+    min_stock: float | None = Field(default=None, ge=0, le=100000)
 
 
 class BatchOut(BaseModel):
@@ -101,12 +104,14 @@ class ProductOut(BaseModel):
     image_url: str | None
     package_size: str | None
     unit: str
+    min_stock: float | None = None
     source: str
     created_at: datetime
 
 
 class ProductWithStock(ProductOut):
     total_quantity: float = 0
+    below_min_stock: bool = False
     next_best_before: date | None = None
     batches: list[BatchOut] = []
 

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, event, select
+from sqlalchemy import create_engine, event, inspect, select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -46,6 +46,7 @@ def init_db(engine: Engine) -> None:
     from . import models  # noqa: F401  (registriert Modelle)
 
     Base.metadata.create_all(engine)
+    _migrate(engine)
     factory = make_session_factory(engine)
     with factory() as session:
         existing = set(session.scalars(select(models.StorageLocation.key)))
@@ -54,9 +55,30 @@ def init_db(engine: Engine) -> None:
                 session.add(models.StorageLocation(**loc))
         if session.get(models.Meta, "revision") is None:
             session.add(models.Meta(key="revision", value="0"))
-        if session.get(models.Meta, "schema_version") is None:
-            session.add(models.Meta(key="schema_version", value="1"))
+        version = session.get(models.Meta, "schema_version")
+        if version is None:
+            session.add(models.Meta(key="schema_version", value=str(SCHEMA_VERSION)))
+        else:
+            version.value = str(SCHEMA_VERSION)
         session.commit()
+
+
+SCHEMA_VERSION = 2
+
+# Spalten, die nach der ersten Version dazugekommen sind: (Tabelle, Spalte, SQL-Typ)
+_ADDED_COLUMNS = [
+    ("products", "min_stock", "REAL"),
+]
+
+
+def _migrate(engine: Engine) -> None:
+    """Ergänzt fehlende Spalten in einer bestehenden Datenbank (Daten bleiben erhalten)."""
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, column, sql_type in _ADDED_COLUMNS:
+            existing = {c["name"] for c in insp.get_columns(table)}
+            if column not in existing:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
 
 
 def session_dependency(factory: sessionmaker[Session]):

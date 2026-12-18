@@ -53,7 +53,14 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 1000
 const json = (data: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(data) })
 
 export const api = {
-  info: () => request<{ version: string; https_port: number | null; certificate_available: boolean }>('info'),
+  info: () =>
+    request<{
+      version: string
+      https_port: number | null
+      certificate_available: boolean
+      expiry_warning_days: number
+      home_assistant: boolean
+    }>('info'),
   revision: () => request<{ revision: number }>('revision', {}, 5000),
   locations: () => request<LocationSummary[]>('locations'),
   locationStock: (id: number) => request<ProductWithStock[]>(`locations/${id}/stock`),
@@ -61,6 +68,8 @@ export const api = {
   lookup: (barcode: string) => request<LookupResult>(`products/lookup/${encodeURIComponent(barcode)}`, {}, 15000),
   product: (id: number) => request<ProductWithStock>(`products/${id}`),
   createProduct: (data: ProductCreate) => request<ProductWithStock>('products', json(data)),
+  updateProduct: (id: number, data: { min_stock?: number | null }) =>
+    request<ProductWithStock>(`products/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   bookIn: (data: { product_id: number; location_id: number; quantity: number; best_before: string | null }) =>
     request<Batch>('stock', json(data)),
   consumeBatch: (batchId: number, quantity: number) =>

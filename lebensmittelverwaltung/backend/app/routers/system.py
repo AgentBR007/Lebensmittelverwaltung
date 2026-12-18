@@ -32,6 +32,8 @@ def info(request: Request):
         "version": __version__,
         "https_port": settings.https_port,
         "certificate_available": bool(cert and cert.is_file()),
+        "expiry_warning_days": settings.expiry_warning_days,
+        "home_assistant": settings.ha_publish and bool(settings.ha_token),
     }
 
 
@@ -49,3 +51,11 @@ def certificate(request: Request):
         # inline: iPhone bietet dann direkt "Profil installieren" an
         content_disposition_type="inline",
     )
+
+
+@router.get("/ha/sensors")
+def ha_sensors(request: Request, session: Session = Depends(get_session)):
+    """Vorschau: genau das, was an Home Assistant gemeldet wird."""
+    from ..services.ha_sensors import compute_sensors
+
+    return compute_sensors(session, warning_days=get_app_settings(request).expiry_warning_days)

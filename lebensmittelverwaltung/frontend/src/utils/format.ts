@@ -57,10 +57,16 @@ export function daysUntil(iso: string, today = new Date()): number {
 
 export type ExpiryLevel = 'expired' | 'soon' | 'ok'
 
+// Wie in Home Assistant eingestellt (Add-on-Option mhd_warntage), Standard 3
+let warningDays = 3
+export function setWarningDays(days: number) {
+  if (Number.isFinite(days) && days >= 0) warningDays = days
+}
+
 export function expiryLevel(iso: string, today = new Date()): ExpiryLevel {
   const days = daysUntil(iso, today)
   if (days < 0) return 'expired'
-  if (days <= 3) return 'soon'
+  if (days <= warningDays) return 'soon'
   return 'ok'
 }
 

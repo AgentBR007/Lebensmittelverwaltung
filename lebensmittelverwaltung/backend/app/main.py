@@ -19,12 +19,17 @@ from .config import Settings, get_settings
 from .db import init_db, make_engine, make_session_factory
 from .errors import AppError
 from .routers import locations, products, stock, system
+from .services.ha_sensors import HomeAssistantPublisher
 from .services.off_client import OpenFoodFactsClient
 
 log = logging.getLogger("lebensmittelverwaltung")
 
 
-def create_app(settings: Settings | None = None, off_client: OpenFoodFactsClient | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    off_client: OpenFoodFactsClient | None = None,
+    ha_transport=None,
+) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
@@ -42,7 +47,22 @@ def create_app(settings: Settings | None = None, off_client: OpenFoodFactsClient
             language=settings.off_language,
         )
         log.info("Datenbank: %s", settings.database_path.resolve())
+        publisher = None
+        if settings.ha_publish and settings.ha_token:
+            publisher = HomeAssistantPublisher(
+                app.state.session_factory,
+                api_url=settings.ha_api_url,
+                token=settings.ha_token,
+                warning_days=settings.expiry_warning_days,
+                interval_seconds=settings.ha_publish_interval_seconds,
+                transport=ha_transport,
+            )
+            publisher.start()
+            log.info("Sensoren werden an Home Assistant gemeldet")
+        app.state.ha_publisher = publisher
         yield
+        if publisher:
+            publisher.stop()
         if off_client is None:
             app.state.off_client.close()
         engine.dispose()

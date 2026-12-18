@@ -9,7 +9,7 @@ HTTPS_PORT="${HTTPS_PORT:-8443}"
 INGRESS_PORT="${INGRESS_PORT:-8099}"
 
 # Optionen aus Home Assistant lesen und prüfen (nur erlaubte Zeichen)
-read -r HOST IP < <(python3 - "$OPTIONS" <<'PY'
+read -r HOST IP WARN_DAYS < <(python3 - "$OPTIONS" <<'PY'
 import ipaddress, json, os, re, sys
 opts = json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {}
 host = str(opts.get("hostname") or "homeassistant.local").strip()
@@ -22,7 +22,11 @@ try:
 except ValueError:
     print(f"Ungültige IP-Adresse '{ip}' – wird ignoriert", file=sys.stderr)
     ip = "-"
-print(host, ip)
+try:
+    days = max(0, min(60, int(opts.get("mhd_warntage", 3))))
+except (TypeError, ValueError):
+    days = 3
+print(host, ip, days)
 PY
 )
 
@@ -68,6 +72,7 @@ chmod 600 "$SSL_DIR"/*.key
 export LMV_DATA_DIR="$DATA_ROOT"
 export LMV_CA_CERT_FILE="$SSL_DIR/ca.crt"
 export LMV_HTTPS_PORT="$HTTPS_PORT"
+export LMV_EXPIRY_WARNING_DAYS="${WARN_DAYS:-3}"
 
 # Datenbank einmal vorbereiten, bevor zwei Prozesse starten
 python3 -c "from app.config import get_settings; from app.db import make_engine, init_db; s=get_settings(); s.data_dir.mkdir(parents=True, exist_ok=True); init_db(make_engine(s.database_url))"
@@ -75,7 +80,9 @@ python3 -c "from app.config import get_settings; from app.db import make_engine,
 echo "[Vorrat] Start: Home-Assistant-Seitenleiste (Port ${INGRESS_PORT}) und https://${HOST}:${HTTPS_PORT}"
 uvicorn app.main:app --host 0.0.0.0 --port "$HTTPS_PORT" \
   --ssl-keyfile "$SSL_DIR/server.key" --ssl-certfile "$SSL_DIR/server.crt" --no-server-header &
-uvicorn app.main:app --host 0.0.0.0 --port "$INGRESS_PORT" --no-server-header &
+# Nur dieser Prozess meldet die Sensoren an Home Assistant (sonst doppelt)
+LMV_HA_PUBLISH=true LMV_HA_TOKEN="${SUPERVISOR_TOKEN:-}" \
+  uvicorn app.main:app --host 0.0.0.0 --port "$INGRESS_PORT" --no-server-header &
 
 # Endet ein Prozess, stoppt der Container (Home Assistant startet ihn neu)
 wait -n

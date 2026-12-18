@@ -5,6 +5,7 @@ import { api, ApiError } from '../api/client'
 import type { Batch } from '../api/types'
 import { BookInForm } from '../components/BookInForm'
 import { BatchList, PageHeader, ProductImage } from '../components/common'
+import { MinStockEditor } from '../components/MinStockEditor'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
@@ -64,6 +65,8 @@ export function ProductPage() {
           </p>
         </div>
       </section>
+
+      <MinStockEditor key={`${product.id}-${product.min_stock}`} product={product} />
 
       <h3 className="section-title">Chargen</h3>
       <BatchList batches={product.batches} unit={product.unit} locations={locations} busy={busy} onConsume={consume} />

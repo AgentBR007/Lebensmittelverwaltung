@@ -52,6 +52,8 @@ class Product(Base):
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     package_size: Mapped[str | None] = mapped_column(String(100), nullable=True)  # z. B. "500 g"
     unit: Mapped[str] = mapped_column(String(10), nullable=False, default="Stk")
+    # Mindestbestand über alle Lagerorte; NULL = nicht überwacht
+    min_stock: Mapped[float | None] = mapped_column(Float, nullable=True)
     source: Mapped[str] = mapped_column(String(20), nullable=False, default="manual")  # "off" | "manual"
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)

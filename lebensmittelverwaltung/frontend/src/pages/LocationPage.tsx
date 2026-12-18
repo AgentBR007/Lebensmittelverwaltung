@@ -60,6 +60,7 @@ export function LocationPage() {
                 <span className="product-row__text">
                   <span className="product-row__name">{p.name}</span>
                   <span className="product-row__sub">
+                    {p.below_min_stock && <span className="restock">Nachkaufen</span>}
                     {p.brand && <span>{p.brand}</span>}
                     <ExpiryBadge date={p.next_best_before} />
                   </span>

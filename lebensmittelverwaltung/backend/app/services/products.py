@@ -38,6 +38,9 @@ def to_product_with_stock(product: Product, location_id: int | None = None) -> P
     out.batches = [BatchOut.model_validate(b) for b in batches]
     out.total_quantity = round(sum(b.quantity for b in batches), 3)
     out.next_best_before = min(dated) if dated else None
+    # Mindestbestand gilt für alle Lagerorte zusammen
+    total_all = sum(b.quantity for b in product.batches)
+    out.below_min_stock = bool(product.min_stock) and total_all < product.min_stock - 1e-9
     return out
 
 
@@ -141,7 +144,10 @@ def get_or_create_product(session: Session, data: ProductCreate) -> tuple[Produc
         if existing is not None:
             return existing, False
 
-    product = Product(**data.model_dump())
+    values = data.model_dump()
+    if not values.get("min_stock"):
+        values["min_stock"] = None
+    product = Product(**values)
     session.add(product)
     try:
         bump_revision(session)
@@ -159,10 +165,14 @@ def get_or_create_product(session: Session, data: ProductCreate) -> tuple[Produc
 def update_product(session: Session, product_id: int, data: ProductUpdate) -> Product:
     product = get_product(session, product_id)
     for field, value in data.model_dump(exclude_unset=True).items():
-        if field == "name":
+        if field == "min_stock":
+            value = value or None  # 0 = entfernen
+        elif field == "name":
             if value is None or not value.strip():
                 continue
             value = value.strip()
+        elif field == "unit" and value is None:
+            continue
         elif isinstance(value, str):
             value = value.strip() or None
         setattr(product, field, value)

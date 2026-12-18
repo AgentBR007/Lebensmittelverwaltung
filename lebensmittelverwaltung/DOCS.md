@@ -11,12 +11,35 @@ Lebensmittel per Barcode scannen, einbuchen und ausbuchen. Alle Daten bleiben au
 
 Handys geben die Kamera nur Seiten mit verschlüsselter Verbindung (https) frei. Wird Home Assistant per `http://` geöffnet, gilt das auch für die Seitenleiste. Darum bringt das Add-on eine eigene https-Adresse mit. Das passende Zertifikat erzeugt es beim ersten Start selbst. Nichts davon ist aus dem Internet erreichbar.
 
+## Sensoren in Home Assistant
+
+Das Add-on legt drei Sensoren an und hält sie aktuell: sofort nach jeder Buchung, außerdem jede Minute.
+
+| Sensor | Wert | Bedeutung |
+|---|---|---|
+| `sensor.vorrat_unter_mindestbestand` | Anzahl Produkte | Bestand (alle Lagerorte zusammen) unter dem Mindestbestand |
+| `sensor.vorrat_mhd_bald` | Anzahl Produkte | MHD heute oder in den nächsten `mhd_warntage` Tagen |
+| `sensor.vorrat_mhd_abgelaufen` | Anzahl Produkte | MHD vor heute |
+
+Attribute jedes Sensors:
+
+- `produkte`: Liste mit Details zu jedem Produkt
+  - Mindestbestand: `name`, `marke`, `barcode`, `bestand`, `mindestbestand`, `fehlmenge`, `einheit`
+  - MHD: `name`, `marke`, `menge`, `einheit`, `mhd` (JJJJ-MM-TT), `mhd_text` (TT.MM.JJJJ), `tage` (negativ = abgelaufen), `lagerorte`
+- `namen`: nur die Produktnamen als einfache Liste
+
+Den Mindestbestand stellst du in der App auf der Produktseite ein (Produkt antippen → „Mindestbestand“).
+Vorschau der Daten: `<Adresse der App>/api/ha/sensors`
+
+Hinweis: Diese Sensoren lassen sich in Home Assistant nicht umbenennen. Nach einem Neustart von Home Assistant können sie bis zu einer Minute fehlen.
+
 ## Optionen
 
 | Option | Bedeutung |
 |---|---|
 | `hostname` | Name, unter dem die Handys Home Assistant erreichen. Standard: `homeassistant.local` |
 | `ip_address` | Optional: die IP-Adresse von Home Assistant (z. B. `192.168.178.50`), falls die Handys sie statt des Namens nutzen |
+| `mhd_warntage` | Ab wie vielen Tagen vor Ablauf ein Produkt als „bald fällig“ gilt. Standard: 3 |
 
 Nach einer Änderung das Add-on neu starten. Das Zertifikat wird dann automatisch angepasst, die Handys müssen es nicht neu installieren.
 

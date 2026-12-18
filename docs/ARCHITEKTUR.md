@@ -62,6 +62,10 @@ Jede schreibende Aktion erhöht in derselben Transaktion den Zähler `meta.revis
 Die App fragt alle 4 Sekunden `GET /api/revision` ab, außerdem beim Zurückkehren in die App.
 Ändert sich der Wert, laden die offenen Seiten neu. Das ist einfach und robust und braucht keine WebSockets. Hinter dem HA-Ingress funktioniert es problemlos.
 
+### Sensoren für Home Assistant
+
+`app/services/ha_sensors.py` berechnet drei Sensoren (unter Mindestbestand, MHD bald, MHD abgelaufen) und meldet sie per `POST /api/states/<entity>` über die Home-Assistant-API (`homeassistant_api: true`, Token `SUPERVISOR_TOKEN`). Ein Hintergrund-Thread prüft alle 2 Sekunden den Änderungszähler und meldet bei Änderungen sofort, sonst jede Minute. Im Add-on meldet nur der Ingress-Prozess (`LMV_HA_PUBLISH`), damit nichts doppelt kommt. Lokal ohne Token ist das Melden aus. Vorschau: `GET /api/ha/sensors`.
+
 ## Datenmodell
 
 ```
@@ -74,6 +78,7 @@ icon                         brand                           quantity     > 0 (C
 sort_order                   image_url                       best_before  NULL = kein MHD
                              package_size  ("400 g")         created_at
                              unit  (Stk, Pkg, g, kg, ml, l)
+                             min_stock  NULL = nicht überwacht
                              source ("off" | "manual")
                              created_at, updated_at
 
@@ -88,6 +93,7 @@ fetched_at
 Regeln:
 
 - **Keine Dubletten:** `products.barcode` ist UNIQUE. `POST /api/products` gibt bei bekanntem Barcode das vorhandene Produkt zurück (HTTP 200 statt 201), auch wenn zwei Geräte gleichzeitig anlegen.
+- **Mindestbestand** gilt für alle Lagerorte zusammen. Bestehende Datenbanken bekommen die Spalte beim Start automatisch (`_migrate` in `db.py`), die Daten bleiben erhalten.
 - **Produkte ohne Barcode** (Eier vom Hof) sind erlaubt.
 - **Chargen zusammenfassen:** Wird dasselbe Produkt am selben Tag mit gleichem MHD in denselben Lagerort gebucht, erhöht sich die vorhandene Charge. Drei nacheinander gescannte Joghurts ergeben also eine Charge mit Menge 3.
 - **Ausbuchen nach MHD:** `POST /api/products/{id}/consume` nimmt zuerst die Charge mit dem ältesten MHD, Chargen ohne MHD zuletzt.
@@ -103,7 +109,8 @@ Regeln:
 | GET | `/api/locations/{id}/stock` | Produkte eines Lagerorts mit Chargen |
 | GET | `/api/products/lookup/{barcode}` | Barcode-Suche |
 | POST | `/api/products` | Produkt anlegen (ohne Dubletten) |
-| GET/PATCH | `/api/products/{id}` | Produkt lesen / ändern |
+| GET/PATCH | `/api/products/{id}` | Produkt lesen / ändern (u. a. `min_stock`) |
+| GET | `/api/ha/sensors` | Vorschau der Home-Assistant-Sensoren |
 | POST | `/api/products/{id}/consume` | Ausbuchen nach MHD (optional pro Lagerort) |
 | POST | `/api/stock` | Einbuchen |
 | POST | `/api/stock/{id}/consume` | Teilmenge einer Charge ausbuchen |

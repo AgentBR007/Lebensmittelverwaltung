@@ -21,6 +21,15 @@ class Settings(BaseSettings):
     https_port: int | None = None
     ca_cert_file: Path | None = None
 
+    # MHD-Warnung: so viele Tage vorher gilt ein Produkt als "bald fällig"
+    expiry_warning_days: int = 3
+
+    # Sensoren an Home Assistant melden (nur im Add-on; Token setzt der Supervisor)
+    ha_publish: bool = False
+    ha_api_url: str = "http://supervisor/core/api"
+    ha_token: str | None = None
+    ha_publish_interval_seconds: int = 60
+
     # Gebautes Frontend (wird ausgeliefert, falls vorhanden – für Produktion/Add-on)
     frontend_dist: Path | None = None
 

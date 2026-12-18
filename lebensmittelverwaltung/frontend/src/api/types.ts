@@ -32,12 +32,14 @@ export interface Product {
   image_url: string | null
   package_size: string | null
   unit: Unit
+  min_stock: number | null
   source: 'off' | 'manual'
   created_at: string
 }
 
 export interface ProductWithStock extends Product {
   total_quantity: number
+  below_min_stock: boolean
   next_best_before: string | null
   batches: Batch[]
 }

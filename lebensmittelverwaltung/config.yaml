@@ -1,5 +1,5 @@
 name: Lebensmittelverwaltung
-version: "0.1.0"
+version: "0.2.0"
 slug: lebensmittelverwaltung
 description: Lebensmittel per Barcode scannen, einbuchen und ausbuchen
 url: https://github.com/AgentBR007/Lebensmittelverwaltung
@@ -9,6 +9,7 @@ arch:
 init: false
 startup: application
 boot: auto
+homeassistant_api: true
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:fridge-outline
@@ -20,6 +21,8 @@ ports_description:
 options:
   hostname: homeassistant.local
   ip_address: ""
+  mhd_warntage: 3
 schema:
   hostname: str
   ip_address: str?
+  mhd_warntage: int(0,60)
