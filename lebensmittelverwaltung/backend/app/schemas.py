@@ -122,6 +122,8 @@ class ProductUpdate(BaseModel):
     unit: Unit | None = None
     # null oder 0 = Mindestbestand entfernen
     min_stock: float | None = Field(default=None, ge=0, le=100000)
+    # null oder "" = Sorte entfernen
+    sorte: str | None = Field(default=None, max_length=80)
 
 
 class BatchOut(BaseModel):
@@ -146,6 +148,7 @@ class ProductOut(BaseModel):
     package_size: str | None
     unit: str
     min_stock: float | None = None
+    sorte: str | None = None
     source: str
     created_at: datetime
 
@@ -227,3 +230,102 @@ class HealthOut(BaseModel):
     status: Literal["ok"]
     version: str
     database: str
+
+
+# ---------- Sorten und Rezepte ----------
+
+
+def _clean(v: str | None) -> str | None:
+    if v is None:
+        return None
+    v = " ".join(v.split())
+    return v or None
+
+
+class SorteOut(BaseModel):
+    name: str
+    products: int = 0  # Produkte mit dieser Sorte
+    in_stock: bool = False  # davon etwas im Bestand
+    recipes: int = 0  # Rezepte, die sie verwenden
+
+
+class IngredientIn(BaseModel):
+    sorte: str = Field(min_length=1, max_length=80)
+    amount: float | None = Field(default=None, ge=0, le=10000)
+    unit: str | None = Field(default=None, max_length=20)
+    note: str | None = Field(default=None, max_length=120)
+    optional: bool = False
+
+    @field_validator("sorte")
+    @classmethod
+    def _sorte(cls, v: str) -> str:
+        v = _clean(v)
+        if not v:
+            raise ValueError("Sorte darf nicht leer sein")
+        return v
+
+    @field_validator("unit", "note")
+    @classmethod
+    def _opt(cls, v: str | None) -> str | None:
+        return _clean(v)
+
+
+class RecipeIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    glass: str | None = Field(default=None, max_length=60)
+    instructions: str | None = Field(default=None, max_length=4000)
+    alcohol_free: bool = False
+    ingredients: list[IngredientIn] = Field(min_length=1, max_length=30)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = _clean(v)
+        if not v:
+            raise ValueError("Name darf nicht leer sein")
+        return v
+
+    @field_validator("glass")
+    @classmethod
+    def _glass(cls, v: str | None) -> str | None:
+        return _clean(v)
+
+    @field_validator("instructions")
+    @classmethod
+    def _instr(cls, v: str | None) -> str | None:
+        return v.strip() or None if v is not None else None
+
+
+class MatchingProduct(BaseModel):
+    id: int
+    name: str
+    quantity: float
+    unit: str
+    locations: list[str]
+
+
+class IngredientOut(BaseModel):
+    sorte: str
+    amount: float | None
+    unit: str | None
+    note: str | None
+    optional: bool
+    available: bool
+    always_available: bool = False
+    products: list[MatchingProduct] = []
+
+
+class RecipeSummary(BaseModel):
+    id: int
+    name: str
+    kind: str
+    glass: str | None
+    alcohol_free: bool
+    source: str
+    missing: list[str]  # fehlende Pflichtzutaten
+    ingredient_count: int
+
+
+class RecipeDetail(RecipeSummary):
+    instructions: str | None
+    ingredients: list[IngredientOut]

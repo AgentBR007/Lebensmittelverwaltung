@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.6.0
+
+- Neues Produktfeld „Sorte“ (z. B. Gin, Weißer Rum, Limette): Freitext mit Vorschlägen beim Tippen, dazu ein Vorschlag aus dem Produktnamen
+- Rezepte: 29 klassische Cocktails als Startsammlung, eigene Rezepte anlegen, ändern und löschen
+- Die Rezeptliste zeigt, was du jetzt mixen kannst und wo nur eine oder zwei Zutaten fehlen; im Rezept steht, welches Produkt in welchem Lagerort passt
+- Eis und Wasser gelten immer als vorhanden, optionale Zutaten (Garnitur) zählen nicht als fehlend
+- Die Produktsuche findet Produkte auch über ihre Sorte
+
 ## 0.5.0
 
 - Lagerorte frei verwalten: neue anlegen, umbenennen, Symbol und Farbe wählen, Reihenfolge ändern, leere Lagerorte löschen

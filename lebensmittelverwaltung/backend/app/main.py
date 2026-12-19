@@ -18,7 +18,7 @@ from . import __version__
 from .config import Settings, get_settings
 from .db import init_db, make_engine, make_session_factory
 from .errors import AppError
-from .routers import locations, products, stock, system
+from .routers import locations, products, recipes, stock, system
 from .services.ha_sensors import HomeAssistantPublisher
 from .services.off_client import OpenFoodFactsClient
 
@@ -82,7 +82,7 @@ def create_app(
             msgs.append(f"{field}: {msg}" if field else msg)
         return JSONResponse(status_code=422, content={"detail": "; ".join(msgs) or "Ungültige Eingabe"})
 
-    for r in (system.router, locations.router, products.router, stock.router):
+    for r in (system.router, locations.router, products.router, stock.router, recipes.router):
         app.include_router(r, prefix="/api")
 
     _mount_frontend(app, settings.frontend_dist)

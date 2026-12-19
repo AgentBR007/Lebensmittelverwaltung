@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 
-import { LOCATION_ICONS, PenIcon, SearchIcon } from '../components/Icons'
+import { BarIcon, LOCATION_ICONS, PenIcon, SearchIcon } from '../components/Icons'
+import { api } from '../api/client'
+import { useApiData } from '../hooks/useLiveData'
 import { ScanButton } from '../components/common'
 import { useLocations } from '../hooks/useLocations'
 import { formatToday, productCount } from '../utils/format'
@@ -8,6 +10,8 @@ import { tintVars } from '../utils/locations'
 
 export function HomePage() {
   const { locations, loading, error } = useLocations()
+  const { data: recipes } = useApiData(() => api.recipes(), [])
+  const ready = recipes?.filter((r) => r.missing.length === 0).length ?? 0
   const attention = locations.reduce((n, l) => n + l.expired + l.expiring_soon, 0)
 
   return (
@@ -51,6 +55,11 @@ export function HomePage() {
       </nav>
 
       <div className="home-links">
+        <Link to="/rezepte" className="home-links__wide">
+          <BarIcon size={22} />
+          <span>Rezepte</span>
+          {ready > 0 && <span className="home-links__badge">{ready} jetzt möglich</span>}
+        </Link>
         <Link to="/lagerorte">Lagerorte</Link>
         <Link to="/suche?filter=min_stock">Mindestbestände</Link>
       </div>

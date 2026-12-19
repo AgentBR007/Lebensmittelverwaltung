@@ -174,6 +174,8 @@ def update_product(session: Session, product_id: int, data: ProductUpdate) -> Pr
             value = value.strip()
         elif field == "unit" and value is None:
             continue
+        elif field == "sorte":
+            value = " ".join((value or "").split()) or None
         elif isinstance(value, str):
             value = value.strip() or None
         setattr(product, field, value)
@@ -209,7 +211,7 @@ def search_products(
         if only_in_stock and item.total_quantity <= 0:
             continue
         if words:
-            haystack = _fold(" ".join(filter(None, [p.name, p.brand, p.barcode])))
+            haystack = _fold(" ".join(filter(None, [p.name, p.brand, p.barcode, p.sorte])))
             if not all(w in haystack for w in words):
                 continue
         result.append(item)

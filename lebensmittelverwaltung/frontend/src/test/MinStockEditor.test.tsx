@@ -6,7 +6,7 @@ import { MinStockEditor } from '../components/MinStockEditor'
 
 const PRODUCT: ProductWithStock = {
   id: 7, barcode: null, name: 'Milch', brand: null, image_url: null, package_size: null, unit: 'l',
-  min_stock: null, source: 'manual', created_at: '2026-12-19T00:00:00', total_quantity: 1,
+  min_stock: null, sorte: null, source: 'manual', created_at: '2026-12-19T00:00:00', total_quantity: 1,
   below_min_stock: false, next_best_before: null, batches: [],
 }
 

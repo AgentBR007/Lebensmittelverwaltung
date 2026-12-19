@@ -71,3 +71,13 @@ Auf der Startseite „Lagerorte“ antippen. Dort kannst du:
 - einen Ort antippen, um ihn umzubenennen oder Symbol und Farbe zu ändern,
 - mit den Pfeilen die Reihenfolge auf der Startseite ändern,
 - einen leeren Ort löschen. Liegt dort noch etwas, erst umlagern oder ausbuchen.
+
+## Sorte und Rezepte
+
+Jedes Produkt kann eine **Sorte** bekommen: ein allgemeiner Begriff wie „Gin“, „Weißer Rum“ oder „Limette“. Produkt antippen, dann „Sorte“. Beim Tippen schlägt die App bekannte Sorten vor. Steckt eine bekannte Sorte schon im Produktnamen, bietet sie diese direkt an.
+
+Über die Sorte verbindet die App deinen Bestand mit den **Rezepten** (Startseite, „Rezepte“). Dort steht oben, was du jetzt mixen kannst, darunter, wo nur eine oder zwei Zutaten fehlen. Im Rezept siehst du, welches Produkt in welchem Lagerort passt.
+
+- 29 klassische Cocktails sind schon dabei. Du kannst sie ändern oder löschen, gelöschte kommen nicht wieder.
+- Eigene Rezepte legst du mit „Neues Rezept“ an.
+- Eis und Wasser gelten immer als vorhanden. Als „optional“ markierte Zutaten, etwa eine Garnitur, zählen nicht als fehlend.

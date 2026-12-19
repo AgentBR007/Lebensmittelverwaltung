@@ -57,6 +57,12 @@ def init_db(engine: Engine) -> None:
                 for loc in DEFAULT_LOCATIONS:
                     session.add(models.StorageLocation(**loc))
             session.add(models.Meta(key="locations_seeded", value="1"))
+        # Standardrezepte einmalig anlegen (gelöschte kommen nicht wieder)
+        if session.get(models.Meta, "recipes_seeded") is None:
+            from .services.recipes import seed_standard_recipes
+
+            seed_standard_recipes(session)
+            session.add(models.Meta(key="recipes_seeded", value="1"))
         if session.get(models.Meta, "revision") is None:
             session.add(models.Meta(key="revision", value="0"))
         version = session.get(models.Meta, "schema_version")
@@ -67,12 +73,13 @@ def init_db(engine: Engine) -> None:
         session.commit()
 
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 # Spalten, die nach der ersten Version dazugekommen sind: (Tabelle, Spalte, SQL-Typ)
 _ADDED_COLUMNS = [
     ("products", "min_stock", "REAL"),
     ("storage_locations", "color", "VARCHAR(30) NOT NULL DEFAULT 'grau'"),
+    ("products", "sorte", "VARCHAR(80)"),
 ]
 
 

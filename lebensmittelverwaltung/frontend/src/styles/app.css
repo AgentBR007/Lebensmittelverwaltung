@@ -1742,3 +1742,372 @@ h3 {
   text-align: center;
   font-size: 0.9rem;
 }
+
+/* ---------- Sorte ---------- */
+
+.sorte-row {
+  margin-top: 10px;
+}
+
+.min-stock__value.is-empty {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.sorte-guess {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px dashed var(--line);
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.sorte-guess strong {
+  color: var(--ink);
+}
+
+.min-stock-form__title {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.sorte-input {
+  position: relative;
+}
+
+.sorte-input input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 1.05rem;
+}
+
+.sorte-input input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.sorte-suggestions {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(28, 43, 48, 0.16);
+}
+
+.sorte-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  text-align: left;
+  font-weight: 650;
+}
+
+.sorte-suggestions button:active,
+.sorte-suggestions button:hover {
+  background: var(--paper);
+}
+
+.sorte-suggestions__hint {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.sorte-suggestions__hint.is-stock {
+  color: #2c6b3f;
+  font-weight: 700;
+}
+
+/* ---------- Rezepte ---------- */
+
+.home-links__wide {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-links__badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #dff1e4;
+  color: #1f5a33;
+  font-size: 0.85rem;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 650;
+  vertical-align: 2px;
+}
+
+.recipe-group .section-title {
+  margin-top: 18px;
+}
+
+.recipe-group__count {
+  margin-left: 6px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.recipe-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.recipe-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.recipe-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 13px 16px;
+  color: var(--ink);
+}
+
+.recipe-row__name {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.recipe-row__status {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.recipe-row.is-ready .recipe-row__status {
+  color: #2c6b3f;
+  font-weight: 700;
+}
+
+.recipe-status {
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff1c7;
+  color: #6b4a00;
+  font-weight: 700;
+}
+
+.recipe-status.is-ready {
+  background: #dff1e4;
+  color: #1f5a33;
+}
+
+.ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: 18px;
+}
+
+.ingredient {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.ingredient + .ingredient {
+  border-top: 1px solid var(--line);
+}
+
+.ingredient__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.ingredient.is-available .ingredient__mark {
+  background: #dff1e4;
+  color: #1f5a33;
+}
+
+.ingredient.is-missing .ingredient__mark {
+  background: #fbe3e1;
+  color: #8f1d16;
+}
+
+.ingredient.is-missing.is-optional .ingredient__mark {
+  background: var(--paper);
+  color: var(--ink-2);
+}
+
+.ingredient__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ingredient__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ingredient__amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.ingredient__note {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.ingredient__product {
+  font-size: 0.88rem;
+  color: #1f5a33;
+  font-weight: 650;
+}
+
+.recipe-instructions {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+
+.check-field input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+}
+
+.check-field--small {
+  flex: none;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.check-field--small input {
+  width: 18px;
+  height: 18px;
+}
+
+.ingredient-editor {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ingredient-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.ingredient-card__top,
+.ingredient-card__bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ingredient-card__top input,
+.ingredient-card__top select,
+.ingredient-card__bottom input {
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 1rem;
+  min-width: 0;
+}
+
+.ingredient-card__amount {
+  width: 6.5rem;
+}
+
+.ingredient-card__top select {
+  flex: 1;
+}
+
+.ingredient-card__bottom input {
+  flex: 1;
+  font-size: 0.92rem;
+}
+
+.add-ingredient {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.recipe-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+a.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}

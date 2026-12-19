@@ -8,7 +8,7 @@ from datetime import date, timedelta
 import httpx
 
 from app.config import Settings
-from app.db import init_db, make_engine, make_session_factory
+from app.db import SCHEMA_VERSION, init_db, make_engine, make_session_factory
 from app.main import create_app
 from app.services.ha_sensors import (
     ENTITY_EXPIRED,
@@ -133,7 +133,7 @@ def test_migration_adds_min_stock_to_old_database(tmp_path):
         p = s.get(Product, 1)
         assert p.name == "Altes Produkt"
         assert p.min_stock is None
-        assert s.get(Meta, "schema_version").value == "3"
+        assert s.get(Meta, "schema_version").value == str(SCHEMA_VERSION)
 
 
 class FakeHA:

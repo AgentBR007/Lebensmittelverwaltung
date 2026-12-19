@@ -19,7 +19,11 @@ describe('Startseite', () => {
   it('zeigt vier Lagerorte und die Scan-Taste', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
-      const body = url.includes('/api/revision') ? { revision: 1 } : LOCATIONS
+      const body = url.includes('/api/revision')
+        ? { revision: 1 }
+        : url.includes('/api/recipes')
+          ? [{ id: 1, name: 'Gin Tonic', missing: [] }, { id: 2, name: 'Mojito', missing: ['Minze'] }]
+          : LOCATIONS
       return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
     })
 
@@ -41,6 +45,7 @@ describe('Startseite', () => {
     expect(screen.getByText('leer')).toBeInTheDocument()
     expect(screen.getByText('1 abgelaufen')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Scannen/ })).toBeInTheDocument()
+    expect(await screen.findByText('1 jetzt möglich')).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Lagerorte' })).getAllByRole('link')).toHaveLength(4)
   })
 })

@@ -116,6 +116,9 @@ Regeln:
 | GET/PATCH | `/api/products/{id}` | Produkt lesen / ändern (u. a. `min_stock`) |
 | GET | `/api/ha/sensors` | Vorschau der Home-Assistant-Sensoren |
 | POST | `/api/products/{id}/consume` | Ausbuchen nach MHD (optional pro Lagerort) |
+| GET | `/api/sorten` | Bekannte Sorten aus Produkten und Rezepten (für Vorschläge) |
+| GET/POST | `/api/recipes` | Rezepte mit fehlenden Zutaten / Rezept anlegen |
+| GET/PUT/DELETE | `/api/recipes/{id}` | Rezept mit Abgleich je Zutat / ändern / löschen |
 | POST | `/api/stock/move` | Umlagern (Quelle, Ziel, Menge, neues MHD) in einer Transaktion |
 | POST | `/api/stock` | Einbuchen |
 | POST | `/api/stock/{id}/consume` | Teilmenge einer Charge ausbuchen |

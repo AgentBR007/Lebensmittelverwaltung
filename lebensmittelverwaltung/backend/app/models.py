@@ -7,6 +7,7 @@ Ein Produkt kann beliebig viele Chargen in verschiedenen Lagerorten haben.
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -56,6 +57,8 @@ class Product(Base):
     unit: Mapped[str] = mapped_column(String(10), nullable=False, default="Stk")
     # Mindestbestand über alle Lagerorte; NULL = nicht überwacht
     min_stock: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Allgemeine Sorte, z. B. "Weißer Rum" – verknüpft Produkte mit Rezeptzutaten
+    sorte: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
     source: Mapped[str] = mapped_column(String(20), nullable=False, default="manual")  # "off" | "manual"
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
@@ -104,3 +107,39 @@ class Meta(Base):
 
     key: Mapped[str] = mapped_column(String(50), primary_key=True)
     value: Mapped[str] = mapped_column(String(200), nullable=False)
+
+
+class Recipe(Base):
+    """Rezept (zunächst Getränke). Standardrezepte werden einmalig angelegt und
+    lassen sich wie eigene ändern oder löschen."""
+
+    __tablename__ = "recipes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False, default="getraenk")  # später: "essen"
+    glass: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    instructions: Mapped[str | None] = mapped_column(Text, nullable=True)
+    alcohol_free: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    source: Mapped[str] = mapped_column(String(20), nullable=False, default="eigen")  # "standard" | "eigen"
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    ingredients: Mapped[list["RecipeIngredient"]] = relationship(
+        back_populates="recipe", cascade="all, delete-orphan", order_by="RecipeIngredient.position"
+    )
+
+
+class RecipeIngredient(Base):
+    __tablename__ = "recipe_ingredients"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(ForeignKey("recipes.id", ondelete="CASCADE"), nullable=False, index=True)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    sorte: Mapped[str] = mapped_column(String(80), nullable=False)
+    amount: Mapped[float | None] = mapped_column(Float, nullable=True)
+    unit: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    optional: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    recipe: Mapped[Recipe] = relationship(back_populates="ingredients")

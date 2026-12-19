@@ -7,6 +7,7 @@ import { BookInForm } from '../components/BookInForm'
 import { BatchList, PageHeader, ProductImage } from '../components/common'
 import { MinStockEditor } from '../components/MinStockEditor'
 import { MoveForm } from '../components/MoveForm'
+import { SorteEditor } from '../components/SorteEditor'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
@@ -103,6 +104,7 @@ export function ProductPage() {
       </section>
 
       <MinStockEditor key={`${product.id}-${product.min_stock}`} product={product} />
+      <SorteEditor key={`${product.id}-${product.sorte}`} product={product} />
 
       <h3 className="section-title">Chargen</h3>
       <BatchList batches={product.batches} unit={product.unit} locations={locations} busy={busy} onConsume={consume} />

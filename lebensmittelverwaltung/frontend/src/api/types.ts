@@ -34,6 +34,7 @@ export interface Product {
   package_size: string | null
   unit: Unit
   min_stock: number | null
+  sorte: string | null
   source: 'off' | 'manual'
   created_at: string
 }
@@ -78,4 +79,54 @@ export interface ConsumeResult {
   consumed: number
   remaining_total: number
   batches: Batch[]
+}
+
+export interface SorteInfo {
+  name: string
+  products: number
+  in_stock: boolean
+  recipes: number
+}
+
+export interface RecipeSummary {
+  id: number
+  name: string
+  kind: string
+  glass: string | null
+  alcohol_free: boolean
+  source: 'standard' | 'eigen'
+  missing: string[]
+  ingredient_count: number
+}
+
+export interface MatchingProduct {
+  id: number
+  name: string
+  quantity: number
+  unit: string
+  locations: string[]
+}
+
+export interface RecipeIngredient {
+  sorte: string
+  amount: number | null
+  unit: string | null
+  note: string | null
+  optional: boolean
+  available: boolean
+  always_available: boolean
+  products: MatchingProduct[]
+}
+
+export interface RecipeDetail extends RecipeSummary {
+  instructions: string | null
+  ingredients: RecipeIngredient[]
+}
+
+export interface RecipeInput {
+  name: string
+  glass: string | null
+  instructions: string | null
+  alcohol_free: boolean
+  ingredients: Array<{ sorte: string; amount: number | null; unit: string | null; note: string | null; optional: boolean }>
 }

@@ -5,6 +5,10 @@ import type {
   LookupResult,
   ProductCreate,
   ProductWithStock,
+  RecipeDetail,
+  RecipeInput,
+  RecipeSummary,
+  SorteInfo,
 } from './types'
 
 export class ApiError extends Error {
@@ -75,7 +79,7 @@ export const api = {
   },
   product: (id: number) => request<ProductWithStock>(`products/${id}`),
   createProduct: (data: ProductCreate) => request<ProductWithStock>('products', json(data)),
-  updateProduct: (id: number, data: { min_stock?: number | null }) =>
+  updateProduct: (id: number, data: { min_stock?: number | null; sorte?: string | null }) =>
     request<ProductWithStock>(`products/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   bookIn: (data: { product_id: number; location_id: number; quantity: number; best_before: string | null }) =>
     request<Batch>('stock', json(data)),
@@ -95,6 +99,13 @@ export const api = {
   deleteLocation: (id: number) => request<void>(`locations/${id}`, { method: 'DELETE' }),
   reorderLocations: (ids: number[]) =>
     request<void>('locations/order', { method: 'PUT', body: JSON.stringify({ ids }) }),
+  sorten: () => request<SorteInfo[]>('sorten'),
+  recipes: (q = '') => request<RecipeSummary[]>(`recipes${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`),
+  recipe: (id: number) => request<RecipeDetail>(`recipes/${id}`),
+  createRecipe: (data: RecipeInput) => request<RecipeDetail>('recipes', json(data)),
+  updateRecipe: (id: number, data: RecipeInput) =>
+    request<RecipeDetail>(`recipes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteRecipe: (id: number) => request<void>(`recipes/${id}`, { method: 'DELETE' }),
   deleteBatch: (batchId: number) => request<void>(`stock/${batchId}`, { method: 'DELETE' }),
   consumeProduct: (productId: number, quantity: number, locationId?: number | null) =>
     request<ConsumeResult>(`products/${productId}/consume`, json({ quantity, location_id: locationId ?? null })),
