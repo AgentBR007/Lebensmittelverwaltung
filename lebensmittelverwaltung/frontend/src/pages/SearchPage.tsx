@@ -12,8 +12,8 @@ import { formatQuantity } from '../utils/format'
 type Filter = 'in_stock' | 'all' | 'min_stock'
 
 const FILTERS: Array<[Filter, string]> = [
-  ['in_stock', 'Im Bestand'],
   ['all', 'Alle Produkte'],
+  ['in_stock', 'Im Bestand'],
   ['min_stock', 'Mit Mindestbestand'],
 ]
 
@@ -28,7 +28,7 @@ function placeSummary(p: ProductWithStock, names: Map<number, string>): string {
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
-  const filter = (params.get('filter') as Filter) || 'in_stock'
+  const filter = (params.get('filter') as Filter) || 'all'
   const [text, setText] = useState(params.get('q') ?? '')
   const [query, setQuery] = useState(text)
   const { locations } = useLocations()
@@ -47,7 +47,7 @@ export function SearchPage() {
 
   const setFilter = (f: Filter) => {
     const next = new URLSearchParams(params)
-    if (f === 'in_stock') next.delete('filter')
+    if (f === 'all') next.delete('filter')
     else next.set('filter', f)
     setParams(next, { replace: true })
   }
@@ -101,11 +101,6 @@ export function SearchPage() {
       {data && data.length === 0 && (
         <div className="empty">
           <p>{query.trim() ? 'Nichts gefunden.' : filter === 'min_stock' ? 'Kein Produkt hat einen Mindestbestand.' : 'Noch keine Produkte.'}</p>
-          {query.trim() && filter === 'in_stock' && (
-            <button className="text-button" onClick={() => setFilter('all')}>
-              Auch Produkte ohne Bestand suchen
-            </button>
-          )}
         </div>
       )}
 

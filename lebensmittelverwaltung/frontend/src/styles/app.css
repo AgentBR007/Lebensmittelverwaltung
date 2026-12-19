@@ -2111,3 +2111,8 @@ a.secondary-button {
   justify-content: center;
   color: var(--ink);
 }
+
+.product-edit-button {
+  align-self: flex-start;
+  margin: 4px 0 8px;
+}

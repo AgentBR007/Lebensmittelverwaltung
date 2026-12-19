@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from ..config import Settings
-from ..errors import NotFoundError
+from ..errors import ConflictError, NotFoundError
 from ..gtin import is_valid_barcode, normalize_barcode
 from ..models import OffCacheEntry, Product, StockBatch, utcnow
 from ..schemas import (
@@ -182,6 +182,15 @@ def update_product(session: Session, product_id: int, data: ProductUpdate) -> Pr
     bump_revision(session)
     session.commit()
     return get_product(session, product_id)
+
+
+def delete_product(session: Session, product_id: int) -> None:
+    product = get_product(session, product_id)
+    if to_product_with_stock(product).total_quantity > 0:
+        raise ConflictError("Das Produkt ist noch im Bestand. Bitte erst ausbuchen, dann kann es gelöscht werden.")
+    session.delete(product)
+    bump_revision(session)
+    session.commit()
 
 
 def _fold(text: str) -> str:

@@ -9,6 +9,7 @@ import type {
   RecipeInput,
   RecipeSummary,
   SorteInfo,
+  Unit,
 } from './types'
 
 export class ApiError extends Error {
@@ -79,8 +80,19 @@ export const api = {
   },
   product: (id: number) => request<ProductWithStock>(`products/${id}`),
   createProduct: (data: ProductCreate) => request<ProductWithStock>('products', json(data)),
-  updateProduct: (id: number, data: { min_stock?: number | null; sorte?: string | null }) =>
+  updateProduct: (
+    id: number,
+    data: {
+      min_stock?: number | null
+      sorte?: string | null
+      name?: string
+      brand?: string | null
+      package_size?: string | null
+      unit?: Unit
+    },
+  ) =>
     request<ProductWithStock>(`products/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteProduct: (id: number) => request<void>(`products/${id}`, { method: 'DELETE' }),
   bookIn: (data: { product_id: number; location_id: number; quantity: number; best_before: string | null }) =>
     request<Batch>('stock', json(data)),
   consumeBatch: (batchId: number, quantity: number) =>

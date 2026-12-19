@@ -148,3 +148,17 @@ def test_product_can_be_created_with_sorte(client):
     assert r.json()["sorte"] == "Weißer Rum"
     r = client.post("/api/products", json={"name": "Ohne Sorte", "sorte": "  "})
     assert r.json()["sorte"] is None
+
+
+def test_product_can_be_edited_and_deleted_only_without_stock(client, locations):
+    pid = mk(client, "Cola", unit="Stk")
+    r = client.patch(f"/api/products/{pid}", json={"name": " Cola Zero ", "unit": "ml", "package_size": "100 ml", "brand": ""})
+    assert r.status_code == 200
+    body = r.json()
+    assert (body["name"], body["unit"], body["package_size"], body["brand"]) == ("Cola Zero", "ml", "100 ml", None)
+    book(client, pid, next(iter(locations.values())), 2)
+    assert client.delete(f"/api/products/{pid}").status_code == 409
+    batch = client.get(f"/api/products/{pid}").json()["batches"][0]
+    assert client.post(f"/api/stock/{batch['id']}/consume", json={"quantity": 2}).status_code == 200
+    assert client.delete(f"/api/products/{pid}").status_code == 204
+    assert client.get(f"/api/products/{pid}").status_code == 404

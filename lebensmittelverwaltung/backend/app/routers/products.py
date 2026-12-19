@@ -66,6 +66,13 @@ def update_product(product_id: int, data: ProductUpdate, session: Session = Depe
     return product_service.to_product_with_stock(product_service.update_product(session, product_id, data))
 
 
+@router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_product(product_id: int, session: Session = Depends(get_session)):
+    """Löscht ein Produkt, das nicht mehr im Bestand ist (z. B. falsch angelegt)."""
+    product_service.delete_product(session, product_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/{product_id}/consume", response_model=ConsumeResult)
 def consume_product(product_id: int, data: ConsumeProductRequest, session: Session = Depends(get_session)):
     """Ausbuchen nach MHD (ältestes zuerst), optional auf einen Lagerort beschränkt."""

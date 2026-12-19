@@ -7,6 +7,7 @@ import { BookInForm } from '../components/BookInForm'
 import { BatchList, PageHeader, ProductImage } from '../components/common'
 import { MinStockEditor } from '../components/MinStockEditor'
 import { MoveForm } from '../components/MoveForm'
+import { ProductEditor } from '../components/ProductEditor'
 import { SorteEditor } from '../components/SorteEditor'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
@@ -103,6 +104,7 @@ export function ProductPage() {
         </div>
       </section>
 
+      <ProductEditor key={`${product.id}-${product.name}-${product.brand}-${product.unit}-${product.package_size}`} product={product} />
       <MinStockEditor key={`${product.id}-${product.min_stock}`} product={product} />
       <SorteEditor key={`${product.id}-${product.sorte}`} product={product} />
 

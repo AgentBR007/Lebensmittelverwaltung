@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.6.4
+
+- Neu: „Produkt bearbeiten“ auf der Produktseite – Name, Marke, Packungsgröße und Einheit lassen sich nachträglich korrigieren
+- Neu: Produkte ohne Bestand lassen sich löschen (z. B. falsch angelegte)
+- Die Suche findet jetzt standardmäßig auch Produkte ohne Bestand; wer nur vorrätige sehen will, wählt „Im Bestand“
+
 ## 0.6.3
 
 - Neu: Beim Einbuchen (Scan, ohne Barcode, „Mehr einbuchen“) kann jetzt direkt die Sorte eingetragen werden, mit Vorschlägen beim Tippen und einem automatischen Vorschlag aus dem Produktnamen
