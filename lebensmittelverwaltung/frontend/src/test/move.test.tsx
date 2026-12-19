@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LocationSummary, ProductWithStock } from '../api/types'
 import { MoveForm } from '../components/MoveForm'
 
-const loc = (id: number, key: string, name: string): LocationSummary => ({
-  id, key, name, icon: 'fridge', sort_order: id, product_count: 0, batch_count: 0, expiring_soon: 0, expired: 0,
+const loc = (id: number, key: string, name: string, icon = 'fridge'): LocationSummary => ({
+  id, key, name, icon, color: 'petrol', sort_order: id, product_count: 0, batch_count: 0, expiring_soon: 0, expired: 0,
 })
-const locations = [loc(1, 'kuehlschrank', 'Kühlschrank'), loc(2, 'gefrierschrank', 'Gefrierschrank'), loc(3, 'vorratsschrank', 'Vorratsschrank')]
+const locations = [loc(1, 'kuehlschrank', 'Kühlschrank'), loc(2, 'gefrierschrank', 'Gefrierschrank', 'freezer'), loc(3, 'vorratsschrank', 'Vorratsschrank')]
 const product: ProductWithStock = {
   id: 7, barcode: null, name: 'Milch', brand: null, image_url: null, package_size: null, unit: 'l', min_stock: null,
   source: 'manual', created_at: '2026-12-19T00:00:00', total_quantity: 2, below_min_stock: false,

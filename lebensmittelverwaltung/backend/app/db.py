@@ -11,13 +11,14 @@ class Base(DeclarativeBase):
     pass
 
 
-# Die vier fest angelegten Lagerorte (key ist stabil, name/Icon dürfen sich ändern)
+# Lagerorte für den allerersten Start (key ist ein stabiler interner Name)
 DEFAULT_LOCATIONS = [
-    {"key": "kuehlschrank", "name": "Kühlschrank", "icon": "fridge", "sort_order": 1},
-    {"key": "gefrierschrank", "name": "Gefrierschrank", "icon": "freezer", "sort_order": 2},
-    {"key": "vorratsschrank", "name": "Vorratsschrank", "icon": "pantry", "sort_order": 3},
-    {"key": "getraenkekuehlschrank", "name": "Getränkekühlschrank", "icon": "drinks", "sort_order": 4},
+    {"key": "kuehlschrank", "name": "Kühlschrank", "icon": "fridge", "color": "petrol", "sort_order": 1},
+    {"key": "gefrierschrank", "name": "Gefrierschrank", "icon": "freezer", "color": "blau", "sort_order": 2},
+    {"key": "vorratsschrank", "name": "Vorratsschrank", "icon": "pantry", "color": "ocker", "sort_order": 3},
+    {"key": "getraenkekuehlschrank", "name": "Getränkekühlschrank", "icon": "drinks", "color": "gruen", "sort_order": 4},
 ]
+DEFAULT_COLORS = {loc["key"]: loc["color"] for loc in DEFAULT_LOCATIONS}
 
 
 def make_engine(database_url: str) -> Engine:
@@ -49,10 +50,13 @@ def init_db(engine: Engine) -> None:
     _migrate(engine)
     factory = make_session_factory(engine)
     with factory() as session:
-        existing = set(session.scalars(select(models.StorageLocation.key)))
-        for loc in DEFAULT_LOCATIONS:
-            if loc["key"] not in existing:
-                session.add(models.StorageLocation(**loc))
+        # Standardorte nur beim allerersten Start anlegen – gelöschte Orte
+        # sollen nach einem Neustart nicht wiederkommen
+        if session.get(models.Meta, "locations_seeded") is None:
+            if session.scalar(select(models.StorageLocation.id).limit(1)) is None:
+                for loc in DEFAULT_LOCATIONS:
+                    session.add(models.StorageLocation(**loc))
+            session.add(models.Meta(key="locations_seeded", value="1"))
         if session.get(models.Meta, "revision") is None:
             session.add(models.Meta(key="revision", value="0"))
         version = session.get(models.Meta, "schema_version")
@@ -63,11 +67,12 @@ def init_db(engine: Engine) -> None:
         session.commit()
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # Spalten, die nach der ersten Version dazugekommen sind: (Tabelle, Spalte, SQL-Typ)
 _ADDED_COLUMNS = [
     ("products", "min_stock", "REAL"),
+    ("storage_locations", "color", "VARCHAR(30) NOT NULL DEFAULT 'grau'"),
 ]
 
 
@@ -79,6 +84,12 @@ def _migrate(engine: Engine) -> None:
             existing = {c["name"] for c in insp.get_columns(table)}
             if column not in existing:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
+                if (table, column) == ("storage_locations", "color"):
+                    # bestehende Standardorte behalten ihre bisherige Farbe
+                    for key, color in DEFAULT_COLORS.items():
+                        conn.execute(
+                            text("UPDATE storage_locations SET color = :c WHERE key = :k"), {"c": color, "k": key}
+                        )
 
 
 def session_dependency(factory: sessionmaker[Session]):

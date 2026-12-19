@@ -36,11 +36,11 @@ export function LocationPage() {
   }
 
   return (
-    <main className="page" style={tintVars(location?.key)}>
+    <main className="page" style={tintVars(location?.color)}>
       <PageHeader
         title={location?.name ?? 'Lagerort'}
         subtitle={data ? productCount(data.length) : undefined}
-        locationKey={location?.key}
+        locationKey={location?.color}
       />
 
       {error && <p className="form-error">{error}</p>}

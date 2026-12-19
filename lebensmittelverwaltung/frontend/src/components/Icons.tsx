@@ -51,11 +51,69 @@ export const DrinksIcon = (p: P) => (
   </Svg>
 )
 
+export const BarIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 4h16l-8 8.5z" />
+    <path d="M12 12.5V20M8 20.5h8M6.5 6.8h11" />
+  </Svg>
+)
+
+export const BoxIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M3.5 8.5 12 4l8.5 4.5v8L12 21l-8.5-4.5z" />
+    <path d="M3.5 8.5 12 13l8.5-4.5M12 13v8" />
+  </Svg>
+)
+
+export const BasketIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 10h18l-2 9.5a1.5 1.5 0 0 1-1.5 1.2h-11A1.5 1.5 0 0 1 5 19.5z" />
+    <path d="M7.5 10 10 4M16.5 10 14 4M9 14v3.5M12 14v3.5M15 14v3.5" />
+  </Svg>
+)
+
+export const CellarIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="4" y="3" width="16" height="18" rx="1.5" />
+    <path d="M4 9h16M4 15h16" />
+    <circle cx="8" cy="6" r="1" />
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="16" cy="18" r="1" />
+  </Svg>
+)
+
+export const ArrowUpIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Svg>
+)
+
+export const ArrowDownIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Svg>
+)
+
 export const LOCATION_ICONS: Record<string, (p: P) => ReactElement> = {
   fridge: FridgeIcon,
   freezer: FreezerIcon,
   pantry: PantryIcon,
   drinks: DrinksIcon,
+  bar: BarIcon,
+  box: BoxIcon,
+  basket: BasketIcon,
+  cellar: CellarIcon,
+}
+
+export const LOCATION_ICON_LABELS: Record<string, string> = {
+  fridge: 'Kühlschrank',
+  freezer: 'Gefrieren',
+  pantry: 'Vorrat',
+  drinks: 'Getränke',
+  bar: 'Bar',
+  box: 'Kiste',
+  basket: 'Korb',
+  cellar: 'Regal',
 }
 
 export const ScanIcon = (p: P) => (

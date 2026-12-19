@@ -36,7 +36,7 @@ export function HomePage() {
               const Icon = LOCATION_ICONS[loc.icon] ?? LOCATION_ICONS.pantry
               const due = loc.expired + loc.expiring_soon
               return (
-                <Link key={loc.id} to={`/lagerort/${loc.id}`} className="tile" style={tintVars(loc.key)}>
+                <Link key={loc.id} to={`/lagerort/${loc.id}`} className="tile" style={tintVars(loc.color)}>
                   <Icon size={34} className="tile__icon" />
                   <span className="tile__name">{loc.name}</span>
                   <span className="tile__count">{productCount(loc.product_count)}</span>
@@ -50,9 +50,10 @@ export function HomePage() {
             })}
       </nav>
 
-      <Link to="/suche?filter=min_stock" className="manual-link manual-link--first">
-        Mindestbestände verwalten
-      </Link>
+      <div className="home-links">
+        <Link to="/lagerorte">Lagerorte</Link>
+        <Link to="/suche?filter=min_stock">Mindestbestände</Link>
+      </div>
 
       <Link to="/neu" className="manual-link">
         <PenIcon size={20} />

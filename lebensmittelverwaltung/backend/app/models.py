@@ -26,7 +26,8 @@ def utcnow() -> datetime:
 
 
 class StorageLocation(Base):
-    """Lagerort, z. B. Kühlschrank. Die vier Standardorte werden beim Start angelegt."""
+    """Lagerort, z. B. Kühlschrank. Beim allerersten Start werden vier Standardorte
+    angelegt, danach lassen sie sich frei anlegen, umbenennen und löschen."""
 
     __tablename__ = "storage_locations"
 
@@ -34,6 +35,7 @@ class StorageLocation(Base):
     key: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     icon: Mapped[str] = mapped_column(String(50), nullable=False, default="box")
+    color: Mapped[str] = mapped_column(String(30), nullable=False, default="grau")
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     batches: Mapped[list["StockBatch"]] = relationship(back_populates="location")

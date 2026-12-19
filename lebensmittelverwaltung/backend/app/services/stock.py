@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..errors import ConflictError, NotFoundError
@@ -13,7 +13,9 @@ from ..schemas import (
     BatchOut,
     BookInRequest,
     ConsumeResult,
+    LocationCreate,
     LocationSummary,
+    LocationUpdate,
     MoveRequest,
     ProductWithStock,
 )
@@ -37,6 +39,73 @@ def get_location(session: Session, location_id: int) -> StorageLocation:
 
 def list_locations(session: Session) -> list[StorageLocation]:
     return list(session.scalars(select(StorageLocation).order_by(StorageLocation.sort_order)))
+
+
+def _check_name_free(session: Session, name: str, exclude_id: int | None = None) -> None:
+    for loc in list_locations(session):
+        if loc.id != exclude_id and loc.name.casefold() == name.casefold():
+            raise ConflictError(f"Einen Lagerort „{name}“ gibt es schon")
+
+
+def create_location(session: Session, data: LocationCreate) -> StorageLocation:
+    _check_name_free(session, data.name)
+    existing = list_locations(session)
+    keys = {loc.key for loc in existing}
+    n = len(existing) + 1
+    while f"ort-{n}" in keys:
+        n += 1
+    loc = StorageLocation(
+        key=f"ort-{n}",
+        name=data.name,
+        icon=data.icon,
+        color=data.color,
+        sort_order=max((l.sort_order for l in existing), default=0) + 1,
+    )
+    session.add(loc)
+    bump_revision(session)
+    session.commit()
+    session.refresh(loc)
+    return loc
+
+
+def update_location(session: Session, location_id: int, data: LocationUpdate) -> StorageLocation:
+    loc = get_location(session, location_id)
+    if data.name is not None:
+        _check_name_free(session, data.name, exclude_id=loc.id)
+        loc.name = data.name
+    if data.icon is not None:
+        loc.icon = data.icon
+    if data.color is not None:
+        loc.color = data.color
+    bump_revision(session)
+    session.commit()
+    return loc
+
+
+def delete_location(session: Session, location_id: int) -> None:
+    """Löscht einen Lagerort – nur wenn er leer ist und nicht der letzte."""
+    loc = get_location(session, location_id)
+    count = session.scalar(
+        select(func.count(func.distinct(StockBatch.product_id))).where(StockBatch.location_id == loc.id)
+    )
+    if count:
+        noun = "1 Produkt" if count == 1 else f"{count} Produkte"
+        raise ConflictError(f"Im {loc.name} liegt noch {noun}. Bitte erst umlagern oder ausbuchen.")
+    if len(list_locations(session)) <= 1:
+        raise ConflictError("Mindestens ein Lagerort muss bleiben")
+    session.delete(loc)
+    bump_revision(session)
+    session.commit()
+
+
+def reorder_locations(session: Session, ids: list[int]) -> None:
+    locations = {loc.id: loc for loc in list_locations(session)}
+    if sorted(ids) != sorted(locations):
+        raise ConflictError("Die Reihenfolge muss alle Lagerorte genau einmal enthalten")
+    for i, loc_id in enumerate(ids, start=1):
+        locations[loc_id].sort_order = i
+    bump_revision(session)
+    session.commit()
 
 
 def location_summaries(

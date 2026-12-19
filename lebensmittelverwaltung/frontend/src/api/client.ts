@@ -88,6 +88,13 @@ export const api = {
     quantity: number
     best_before: string | null
   }) => request<ProductWithStock>('stock/move', json(data)),
+  createLocation: (data: { name: string; icon: string; color: string }) =>
+    request<LocationSummary>('locations', json(data)),
+  updateLocation: (id: number, data: { name?: string; icon?: string; color?: string }) =>
+    request<LocationSummary>(`locations/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteLocation: (id: number) => request<void>(`locations/${id}`, { method: 'DELETE' }),
+  reorderLocations: (ids: number[]) =>
+    request<void>('locations/order', { method: 'PUT', body: JSON.stringify({ ids }) }),
   deleteBatch: (batchId: number) => request<void>(`stock/${batchId}`, { method: 'DELETE' }),
   consumeProduct: (productId: number, quantity: number, locationId?: number | null) =>
     request<ConsumeResult>(`products/${productId}/consume`, json({ quantity, location_id: locationId ?? null })),

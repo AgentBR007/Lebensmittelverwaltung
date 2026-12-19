@@ -17,7 +17,48 @@ class LocationOut(BaseModel):
     key: str
     name: str
     icon: str
+    color: str
     sort_order: int
+
+
+LOCATION_ICONS = ("fridge", "freezer", "pantry", "drinks", "bar", "box", "basket", "cellar")
+LOCATION_COLORS = ("petrol", "blau", "ocker", "gruen", "beere", "violett", "rost", "grau")
+LocationIcon = Literal[LOCATION_ICONS]  # type: ignore[valid-type]
+LocationColor = Literal[LOCATION_COLORS]  # type: ignore[valid-type]
+
+
+class LocationCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    icon: LocationIcon = "box"
+    color: LocationColor = "grau"
+
+    @field_validator("name")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Name darf nicht leer sein")
+        return v
+
+
+class LocationUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    icon: LocationIcon | None = None
+    color: LocationColor | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _strip(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Name darf nicht leer sein")
+        return v
+
+
+class LocationOrder(BaseModel):
+    ids: list[int] = Field(min_length=1)
 
 
 class LocationSummary(LocationOut):

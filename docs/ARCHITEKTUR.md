@@ -106,6 +106,9 @@ Regeln:
 | GET | `/api/health` | Lebenszeichen |
 | GET | `/api/revision` | Änderungszähler (Sync) |
 | GET | `/api/locations` | 4 Lagerorte mit Anzahl und fälligen MHDs |
+| POST | `/api/locations` | Lagerort anlegen (Name, Symbol, Farbe) |
+| PATCH/DELETE | `/api/locations/{id}` | Lagerort ändern / leeren Lagerort löschen |
+| PUT | `/api/locations/order` | Reihenfolge der Lagerorte |
 | GET | `/api/locations/{id}/stock` | Produkte eines Lagerorts mit Chargen |
 | GET | `/api/products/lookup/{barcode}` | Barcode-Suche |
 | GET | `/api/products?q=&in_stock=&with_min_stock=` | Suche in Name, Marke, Barcode (Teilwörter, Umlaute egal) |

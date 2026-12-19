@@ -1511,3 +1511,234 @@ h3 {
 .product-hero--compact .product-hero__name {
   font-size: 1.15rem;
 }
+
+/* ---------- Lagerorte verwalten ---------- */
+
+.home-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.home-links a {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.home-links + .manual-link {
+  margin-top: 10px;
+}
+
+.location-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.location-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--tint);
+}
+
+.location-item__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+}
+
+.location-item__badge,
+.location-editor__badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--tint-soft);
+  color: var(--tint);
+}
+
+.location-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.location-item__name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.location-item__count {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.location-item__order {
+  display: flex;
+  gap: 2px;
+}
+
+.location-item__order button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--ink-2);
+}
+
+.location-item__order button:disabled {
+  opacity: 0.25;
+}
+
+.location-editor {
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 2px solid var(--tint);
+}
+
+.location-editor__preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.location-editor__preview input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.location-editor__preview input:focus {
+  outline: none;
+  border-color: var(--tint);
+}
+
+.location-editor__label {
+  margin: 18px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.icon-grid,
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.icon-choice {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  color: var(--ink-2);
+}
+
+.icon-choice.is-selected {
+  border-color: var(--tint);
+  background: var(--tint);
+  color: #fff;
+}
+
+.color-choice {
+  height: 40px;
+  border-radius: 12px;
+  border: 3px solid transparent;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.color-choice.is-selected {
+  border-color: var(--ink);
+}
+
+.location-editor__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.location-editor__danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.location-editor__danger p {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 700;
+}
+
+.danger-button {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #B3261E;
+  color: #fff;
+  font-weight: 700;
+}
+
+.text-button--danger {
+  display: block;
+  margin: 10px auto 0;
+  color: #B3261E;
+}
+
+.location-editor__note {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+}
+
+.location-editor__note a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.add-location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.location-hint {
+  text-align: center;
+  font-size: 0.9rem;
+}

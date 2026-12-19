@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.5.0
+
+- Lagerorte frei verwalten: neue anlegen, umbenennen, Symbol und Farbe wählen, Reihenfolge ändern, leere Lagerorte löschen
+- Acht Symbole (u. a. Bar, Kiste, Korb, Regal) und acht Farben
+- Startseite: „Lagerorte“ und „Mindestbestände“ als Schaltflächen unter den Kacheln
+- Bestehende Lagerorte und Bestände bleiben beim Update unverändert
+
 ## 0.4.1
 
 - Umlagern als eigene, übersichtliche Ansicht: „Von → Nach“ auf einen Blick, Menge mit Angabe des Vorrats

@@ -133,7 +133,7 @@ def test_migration_adds_min_stock_to_old_database(tmp_path):
         p = s.get(Product, 1)
         assert p.name == "Altes Produkt"
         assert p.min_stock is None
-        assert s.get(Meta, "schema_version").value == "2"
+        assert s.get(Meta, "schema_version").value == "3"
 
 
 class FakeHA:

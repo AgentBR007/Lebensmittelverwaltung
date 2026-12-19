@@ -8,6 +8,7 @@ export interface LocationSummary {
   key: string
   name: string
   icon: string
+  color: string
   sort_order: number
   product_count: number
   batch_count: number

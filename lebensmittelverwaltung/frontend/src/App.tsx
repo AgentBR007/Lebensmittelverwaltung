@@ -11,6 +11,7 @@ import { NewProductPage } from './pages/NewProductPage'
 import { ProductPage } from './pages/ProductPage'
 import { ScannerPage } from './pages/ScannerPage'
 import { SearchPage } from './pages/SearchPage'
+import { LocationsPage } from './pages/LocationsPage'
 import { SetupPage } from './pages/SetupPage'
 
 // Jeder Scan bekommt eine frische Seite (kein Zustand vom vorherigen Barcode)
@@ -34,6 +35,7 @@ export function App() {
               <Route path="/barcode/:code" element={<BarcodeRoute />} />
               <Route path="/produkt/:id" element={<ProductPage />} />
               <Route path="/neu" element={<NewProductPage />} />
+              <Route path="/lagerorte" element={<LocationsPage />} />
               <Route path="/suche" element={<SearchPage />} />
               <Route path="/einrichtung" element={<SetupPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

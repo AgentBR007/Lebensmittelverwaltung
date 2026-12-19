@@ -152,7 +152,7 @@ export function LocationPicker({
             role="radio"
             aria-checked={selected}
             className={`location-chip ${selected ? 'is-selected' : ''}`}
-            style={tintVars(loc.key)}
+            style={tintVars(loc.color)}
             onClick={() => onChange(loc.id)}
           >
             <Icon size={22} />
@@ -185,7 +185,7 @@ export function BatchList({
         const loc = locations.find((l) => l.id === b.location_id)
         const one = Math.min(1, b.quantity)
         return (
-          <li key={b.id} className="batch" style={tintVars(loc?.key)}>
+          <li key={b.id} className="batch" style={tintVars(loc?.color)}>
             <div className="batch__info">
               <strong>{formatQuantity(b.quantity, unit)}</strong>
               <span className="batch__meta">

@@ -69,8 +69,8 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
   }
 
   let hint: string | null = null
-  if (fromLoc?.key === 'gefrierschrank' && toLoc) hint = 'Aufgetaute Ware ist meist nur noch kurz haltbar – MHD prüfen.'
-  else if (toLoc?.key === 'gefrierschrank') hint = 'Eingefroren hält die Ware deutlich länger – MHD prüfen.'
+  if (fromLoc?.icon === 'freezer' && toLoc && toLoc.icon !== 'freezer') hint = 'Aufgetaute Ware ist meist nur noch kurz haltbar – MHD prüfen.'
+  else if (toLoc?.icon === 'freezer' && fromLoc?.icon !== 'freezer') hint = 'Eingefroren hält die Ware deutlich länger – MHD prüfen.'
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -100,7 +100,7 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
         ) : (
           fromLoc &&
           FromIcon && (
-            <div className="move-source" style={tintVars(fromLoc.key)}>
+            <div className="move-source" style={tintVars(fromLoc.color)}>
               <FromIcon size={22} />
               <span className="move-source__name">{fromLoc.name}</span>
               <span className="move-source__qty">{formatQuantity(available, product.unit)}</span>

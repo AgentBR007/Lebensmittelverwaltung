@@ -62,3 +62,12 @@ Wenn du etwas an einen anderen Ort legst (z. B. Milch vom Vorratsschrank in den 
 - **Von der Produktseite:** „Umlagern“ antippen.
 
 Dann den neuen Lagerort wählen und die Menge prüfen. Das MHD ist mit dem bisherigen Datum vorausgefüllt. Weil sich die Haltbarkeit mit dem Ort ändert (z. B. beim Auftauen), solltest du es kurz prüfen und bei Bedarf ändern oder „Ohne MHD“ wählen.
+
+## Lagerorte
+
+Auf der Startseite „Lagerorte“ antippen. Dort kannst du:
+
+- mit „Neuer Lagerort“ einen Ort anlegen (Name, Symbol, Farbe),
+- einen Ort antippen, um ihn umzubenennen oder Symbol und Farbe zu ändern,
+- mit den Pfeilen die Reihenfolge auf der Startseite ändern,
+- einen leeren Ort löschen. Liegt dort noch etwas, erst umlagern oder ausbuchen.
