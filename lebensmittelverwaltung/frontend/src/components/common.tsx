@@ -32,12 +32,14 @@ export function PageHeader({
   locationKey,
   back = true,
   action,
+  onBack,
 }: {
   title: string
   subtitle?: string
   locationKey?: string
   back?: boolean
   action?: ReactNode
+  onBack?: () => void
 }) {
   const navigate = useNavigate()
   return (
@@ -46,7 +48,7 @@ export function PageHeader({
         <button
           className="icon-button"
           aria-label="Zurück"
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          onClick={() => (onBack ? onBack() : window.history.length > 1 ? navigate(-1) : navigate('/'))}
         >
           <BackIcon />
         </button>

@@ -1,11 +1,16 @@
 # Änderungen
 
+## 0.4.1
+
+- Umlagern als eigene, übersichtliche Ansicht: „Von → Nach“ auf einen Blick, Menge mit Angabe des Vorrats
+- MHD ist mit dem bisherigen Datum vorausgefüllt und lässt sich bei Bedarf ändern („Wie bisher“ stellt es zurück)
+- Nach dem Umlagern aus einer Lagerort-Liste geht es direkt zurück in diese Liste
+
 ## 0.4.0
 
 - Umlagern zwischen Lagerorten: per Scan (dritter Modus „Umlagern“), über den Pfeil-Button in der Lagerort-Liste oder auf der Produktseite
-- Beim Umlagern wird das MHD immer neu abgefragt (Datum, „Wie bisher“ oder „Ohne MHD“); Hinweis beim Ein- und Auftauen
+- Beim Umlagern wird das MHD immer abgefragt; Hinweis beim Ein- und Auftauen
 - Der Gesamtbestand bleibt gleich, daher kein falscher Nachkaufen-Alarm; Umlagern ist eine einzige Transaktion
-- Keine Datenbankänderung: ein Zurück auf 0.3.0 ist jederzeit möglich
 
 
 ## 0.3.0

@@ -21,7 +21,7 @@ export function ProductPage() {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [adding, setAdding] = useState(false)
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const fromParam = params.get('umlagern')
   const [moving, setMoving] = useState(fromParam !== null)
 
@@ -56,6 +56,38 @@ export function ProductPage() {
     }
   }
 
+  // Kam der Nutzer über den Pfeil in einer Lagerort-Liste, geht es danach dorthin zurück
+  const closeMove = () => {
+    if (fromParam !== null) navigate(-1)
+    else setMoving(false)
+  }
+
+  if (moving && product.total_quantity > 0) {
+    return (
+      <main className="page page--form">
+        <PageHeader title="Umlagern" onBack={closeMove} />
+        <section className="product-hero product-hero--compact">
+          <ProductImage src={product.image_url} name={product.name} size={56} />
+          <div>
+            <h2 className="product-hero__name">{product.name}</h2>
+            {product.brand && <p className="product-hero__meta">{product.brand}</p>}
+          </div>
+        </section>
+        <MoveForm
+          product={product}
+          locations={locations}
+          defaultFromId={fromParam ? Number(fromParam) : null}
+          onMoved={({ quantity, fromId, toId }) => {
+            const name = (i: number) => locations.find((l) => l.id === i)?.name ?? '?'
+            toast(`${formatQuantity(quantity, product.unit)} ${product.name}: ${name(fromId)} → ${name(toId)}`)
+            refresh()
+            closeMove()
+          }}
+        />
+      </main>
+    )
+  }
+
   return (
     <main className="page page--form">
       <PageHeader title={product.name} subtitle={product.brand ?? undefined} />
@@ -75,26 +107,7 @@ export function ProductPage() {
       <h3 className="section-title">Chargen</h3>
       <BatchList batches={product.batches} unit={product.unit} locations={locations} busy={busy} onConsume={consume} />
 
-      {moving ? (
-        <>
-          <h3 className="section-title">Umlagern</h3>
-          <MoveForm
-            product={product}
-            locations={locations}
-            defaultFromId={fromParam ? Number(fromParam) : null}
-            onMoved={({ quantity, fromId, toId }) => {
-              const name = (i: number) => locations.find((l) => l.id === i)?.name ?? '?'
-              toast(`${formatQuantity(quantity, product.unit)} ${product.name}: ${name(fromId)} → ${name(toId)}`)
-              setMoving(false)
-              setParams({}, { replace: true })
-              refresh()
-            }}
-          />
-          <button className="text-button" onClick={() => setMoving(false)}>
-            Abbrechen
-          </button>
-        </>
-      ) : adding ? (
+      {adding ? (
         <>
           <h3 className="section-title">Mehr einbuchen</h3>
           <BookInForm

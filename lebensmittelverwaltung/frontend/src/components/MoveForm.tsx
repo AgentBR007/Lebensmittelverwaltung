@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 
 import { api, ApiError } from '../api/client'
-import type { LocationSummary, ProductWithStock } from '../api/types'
+import type { LocationSummary, ProductWithStock, Unit } from '../api/types'
 import { addDays, addMonths, formatDate, formatQuantity, parseQuantity, toIsoDate } from '../utils/format'
+import { tintVars } from '../utils/locations'
 import { LocationPicker, QuantityStepper } from './common'
+import { LOCATION_ICONS } from './Icons'
 
 export interface MovedInfo {
   product: ProductWithStock
@@ -19,75 +21,68 @@ interface Props {
   onMoved: (info: MovedInfo) => void
 }
 
-/** Umlagern: von → nach, Menge und – immer – das neue MHD (Haltbarkeit ändert sich mit dem Ort). */
+/** Ältestes MHD im Lagerort; '' = dort hat keine Charge ein MHD */
+function oldestMhd(product: ProductWithStock, locationId: number | null): string {
+  if (!locationId) return ''
+  return (
+    product.batches
+      .filter((b) => b.location_id === locationId && b.best_before)
+      .map((b) => b.best_before as string)
+      .sort()[0] ?? ''
+  )
+}
+
+/** Umlagern: von → nach, Menge und MHD (mit dem bisherigen vorausgefüllt, aber änderbar). */
 export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) {
   const stockAt = (locId: number) =>
     product.batches.filter((b) => b.location_id === locId).reduce((sum, b) => sum + b.quantity, 0)
   const sources = locations.filter((l) => stockAt(l.id) > 0)
 
-  const [fromId, setFromId] = useState<number | null>(
-    sources.find((l) => l.id === defaultFromId)?.id ?? (sources.length === 1 ? sources[0].id : null),
-  )
+  const initialFrom = sources.find((l) => l.id === defaultFromId)?.id ?? (sources.length === 1 ? sources[0].id : null)
+  const [fromId, setFromId] = useState<number | null>(initialFrom)
   const [toId, setToId] = useState<number | null>(null)
-  const available = fromId ? stockAt(fromId) : 0
   const [qty, setQty] = useState('1')
-  // Das MHD muss bewusst gewählt werden: Datum, „wie bisher“ oder „ohne MHD“
-  const [mhd, setMhd] = useState('')
-  const [noMhd, setNoMhd] = useState(false)
+  const [mhd, setMhd] = useState(oldestMhd(product, initialFrom)) // '' = ohne MHD
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const available = fromId ? stockAt(fromId) : 0
   const fromLoc = locations.find((l) => l.id === fromId)
   const toLoc = locations.find((l) => l.id === toId)
-  const oldest = fromId
-    ? product.batches
-        .filter((b) => b.location_id === fromId && b.best_before)
-        .map((b) => b.best_before as string)
-        .sort()[0]
-    : undefined
-  const mhdChosen = noMhd || mhd !== ''
+  const previous = oldestMhd(product, fromId)
+  const FromIcon = fromLoc ? (LOCATION_ICONS[fromLoc.icon] ?? LOCATION_ICONS.pantry) : null
 
   const today = new Date()
-  const quick: Array<[string, Date]> = [
-    ['3 Tage', addDays(today, 3)],
-    ['1 Woche', addDays(today, 7)],
-    ['1 Monat', addMonths(today, 1)],
-    ['6 Monate', addMonths(today, 6)],
+  const quick: Array<[string, string]> = [
+    ['3 Tage', toIsoDate(addDays(today, 3))],
+    ['1 Woche', toIsoDate(addDays(today, 7))],
+    ['1 Monat', toIsoDate(addMonths(today, 1))],
+    ['6 Monate', toIsoDate(addMonths(today, 6))],
   ]
 
   const pickFrom = (id: number) => {
     setFromId(id)
+    setMhd(oldestMhd(product, id))
     if (id === toId) setToId(null)
     const have = stockAt(id)
     if ((parseQuantity(qty) ?? 0) > have) setQty(formatQuantity(have))
   }
-  const pickDate = (iso: string) => {
-    setMhd(iso)
-    setNoMhd(false)
-  }
 
   let hint: string | null = null
-  if (fromLoc?.key === 'gefrierschrank') hint = 'Aus dem Gefrierschrank: aufgetaute Ware ist meist nur kurz haltbar.'
-  else if (toLoc?.key === 'gefrierschrank') hint = 'Im Gefrierschrank ist die Ware deutlich länger haltbar.'
+  if (fromLoc?.key === 'gefrierschrank' && toLoc) hint = 'Aufgetaute Ware ist meist nur noch kurz haltbar – MHD prüfen.'
+  else if (toLoc?.key === 'gefrierschrank') hint = 'Eingefroren hält die Ware deutlich länger – MHD prüfen.'
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
     const quantity = parseQuantity(qty)
     if (!fromId) return setError('Bitte wählen, woher die Ware kommt.')
-    if (!toId) return setError('Bitte einen neuen Lagerort wählen.')
+    if (!toId) return setError('Bitte wählen, wohin die Ware kommt.')
     if (quantity === null) return setError('Bitte eine gültige Menge eingeben, z. B. 1 oder 1,5.')
     if (quantity > available + 1e-9) return setError(`Im ${fromLoc?.name} sind nur ${formatQuantity(available, product.unit)}.`)
-    if (!mhdChosen) return setError('Bitte das MHD angeben – oder „Ohne MHD“ wählen.')
     setBusy(true)
     try {
-      await api.moveStock({
-        product_id: product.id,
-        from_location_id: fromId,
-        to_location_id: toId,
-        quantity,
-        best_before: noMhd ? null : mhd,
-      })
+      await api.moveStock({ product_id: product.id, from_location_id: fromId, to_location_id: toId, quantity, best_before: mhd || null })
       onMoved({ product, fromId, toId, quantity })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Umlagern fehlgeschlagen.')
@@ -97,39 +92,50 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
   }
 
   return (
-    <form className="book-form" onSubmit={submit} noValidate>
-      <section className="form-section">
-        <h2>Woher?</h2>
-        {sources.length === 1 ? (
-          <p className="move-from">
-            {sources[0].name} <span className="muted">· {formatQuantity(stockAt(sources[0].id), product.unit)}</span>
-          </p>
-        ) : (
+    <form className="book-form move-form" onSubmit={submit} noValidate>
+      <section className="move-route">
+        <h2 className="move-route__label">Von</h2>
+        {sources.length > 1 ? (
           <LocationPicker locations={sources} value={fromId} onChange={pickFrom} />
+        ) : (
+          fromLoc &&
+          FromIcon && (
+            <div className="move-source" style={tintVars(fromLoc.key)}>
+              <FromIcon size={22} />
+              <span className="move-source__name">{fromLoc.name}</span>
+              <span className="move-source__qty">{formatQuantity(available, product.unit)}</span>
+            </div>
+          )
         )}
-      </section>
 
-      <section className="form-section">
-        <h2>Wohin?</h2>
+        <div className="move-route__arrow" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 4v15M6.5 13.5 12 19l5.5-5.5" />
+          </svg>
+        </div>
+
+        <h2 className="move-route__label">Nach</h2>
         <LocationPicker locations={locations.filter((l) => l.id !== fromId)} value={toId} onChange={setToId} />
       </section>
 
       <section className="form-section">
-        <h2>Wie viel?</h2>
-        <QuantityStepper value={qty} onChange={setQty} unit={product.unit as never} />
+        <h2>
+          Menge {fromLoc && <span className="optional">von {formatQuantity(available, product.unit)}</span>}
+        </h2>
+        <QuantityStepper value={qty} onChange={setQty} unit={product.unit as Unit} />
       </section>
 
       <section className="form-section">
-        <h2>Neues MHD</h2>
+        <h2>Mindestens haltbar bis</h2>
         {hint && <p className="note note--info">{hint}</p>}
         <div className="mhd-row">
           <label className={`date-field ${mhd ? 'has-value' : ''}`}>
-            <span aria-hidden="true">{mhd ? formatDate(mhd) : 'TT.MM.JJJJ'}</span>
+            <span aria-hidden="true">{mhd ? formatDate(mhd) : 'ohne MHD'}</span>
             <input
               type="date"
               value={mhd}
               min={toIsoDate(addDays(today, -365))}
-              onChange={(e) => pickDate(e.target.value)}
+              onChange={(e) => setMhd(e.target.value)}
               onClick={(e) => {
                 try {
                   e.currentTarget.showPicker?.()
@@ -137,32 +143,22 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
                   /* nicht unterstützt – Browser öffnet selbst */
                 }
               }}
-              aria-label="Neues Mindesthaltbarkeitsdatum"
+              aria-label="Mindesthaltbarkeitsdatum"
             />
           </label>
-        </div>
-        <div className="quick-dates">
-          {oldest && (
-            <button type="button" className={`unit-chip ${mhd === oldest ? 'is-selected' : ''}`} onClick={() => pickDate(oldest)}>
-              Wie bisher ({formatDate(oldest)})
+          {mhd !== previous && (
+            <button type="button" className="text-button" onClick={() => setMhd(previous)}>
+              Wie bisher
             </button>
           )}
-          {quick.map(([label, date]) => {
-            const iso = toIsoDate(date)
-            return (
-              <button key={label} type="button" className={`unit-chip ${mhd === iso ? 'is-selected' : ''}`} onClick={() => pickDate(iso)}>
-                {label}
-              </button>
-            )
-          })}
-          <button
-            type="button"
-            className={`unit-chip ${noMhd ? 'is-selected' : ''}`}
-            onClick={() => {
-              setNoMhd(true)
-              setMhd('')
-            }}
-          >
+        </div>
+        <div className="quick-dates quick-dates--wrap">
+          {quick.map(([label, iso]) => (
+            <button key={label} type="button" className={`unit-chip ${mhd === iso ? 'is-selected' : ''}`} onClick={() => setMhd(iso)}>
+              {label}
+            </button>
+          ))}
+          <button type="button" className={`unit-chip ${mhd === '' ? 'is-selected' : ''}`} onClick={() => setMhd('')}>
             Ohne MHD
           </button>
         </div>
@@ -175,8 +171,8 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
       )}
 
       <div className="sticky-action">
-        <button className="primary-button" type="submit" disabled={busy || !fromId || !toId || !mhdChosen}>
-          {busy ? 'Wird umgelagert …' : toLoc ? `In ${toLoc.name} umlagern` : 'Umlagern'}
+        <button className="primary-button" type="submit" disabled={busy || !fromId || !toId}>
+          {busy ? 'Wird umgelagert …' : toLoc ? `In ${toLoc.name} umlagern` : 'Ziel wählen'}
         </button>
       </div>
     </form>

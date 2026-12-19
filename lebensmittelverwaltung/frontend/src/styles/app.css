@@ -1442,22 +1442,72 @@ h3 {
 
 /* ---------- Umlagern ---------- */
 
-.move-from {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
 .product-row .round-button + .round-button {
   margin-left: 4px;
 }
 
-/* Umlagern hat mehr Schnellwahl-Felder als Einbuchen: umbrechen statt überlaufen */
-.book-form .quick-dates:has(.unit-chip:nth-child(5)) {
+.quick-dates--wrap {
   display: flex;
   flex-wrap: wrap;
 }
 
-.book-form .quick-dates:has(.unit-chip:nth-child(5)) .unit-chip {
+.quick-dates--wrap .unit-chip {
   padding: 0 14px;
+}
+
+.move-route {
+  margin-bottom: 26px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.move-route__label {
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+
+.move-route__arrow {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  margin: 6px 0 2px;
+  color: var(--ink-2);
+}
+
+.move-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--tint-soft);
+  color: var(--tint-ink);
+  font-weight: 700;
+}
+
+.move-source svg {
+  flex: none;
+  color: var(--tint);
+}
+
+.move-source__name {
+  flex: 1;
+}
+
+.move-source__qty {
+  font-size: 1.15rem;
+}
+
+.product-hero--compact {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.product-hero--compact .product-hero__name {
+  font-size: 1.15rem;
 }

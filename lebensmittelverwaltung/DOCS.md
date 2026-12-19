@@ -61,4 +61,4 @@ Wenn du etwas an einen anderen Ort legst (z. B. Milch vom Vorratsschrank in den 
 - **Aus der Liste:** In einem Lagerort den Pfeil neben dem Produkt antippen.
 - **Von der Produktseite:** „Umlagern“ antippen.
 
-Dann den neuen Lagerort wählen und die Menge prüfen. Das **MHD wird immer neu abgefragt**, weil sich die Haltbarkeit mit dem Ort ändert. Du wählst ein Datum, „Wie bisher“ oder „Ohne MHD“. Erst dann lässt sich umlagern.
+Dann den neuen Lagerort wählen und die Menge prüfen. Das MHD ist mit dem bisherigen Datum vorausgefüllt. Weil sich die Haltbarkeit mit dem Ort ändert (z. B. beim Auftauen), solltest du es kurz prüfen und bei Bedarf ändern oder „Ohne MHD“ wählen.
