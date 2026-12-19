@@ -1,7 +1,7 @@
 **/node_modules
 **/dist
 **/.venv
-**/data
+backend/data
 **/__pycache__
 **/.pytest_cache
 backend/tests

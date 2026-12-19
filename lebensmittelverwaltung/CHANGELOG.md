@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.1
+
+- Behoben: Das Add-on startete nach dem Update auf 0.6.0 nicht, weil die Standardrezepte im Add-on fehlten
+
 ## 0.6.0
 
 - Neues Produktfeld „Sorte“ (z. B. Gin, Weißer Rum, Limette): Freitext mit Vorschlägen beim Tippen, dazu ein Vorschlag aus dem Produktnamen
