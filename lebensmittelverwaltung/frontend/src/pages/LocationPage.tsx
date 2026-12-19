@@ -7,7 +7,7 @@ import { MinusIcon } from '../components/Icons'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
-import { formatQuantity, productCount } from '../utils/format'
+import { formatQuantity, matchesQuery, productCount } from '../utils/format'
 import { tintVars } from '../utils/locations'
 
 export function LocationPage() {
@@ -18,6 +18,8 @@ export function LocationPage() {
   const { refresh } = useLive()
   const toast = useToast()
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [filter, setFilter] = useState('')
+  const shown = data?.filter((p) => matchesQuery(filter, p.name, p.brand))
 
   async function takeOne(productId: number, name: string, unit: string, total: number) {
     const amount = Math.min(1, total)
@@ -51,9 +53,30 @@ export function LocationPage() {
         </div>
       )}
 
-      {data && data.length > 0 && (
+      {data && data.length > 3 && (
+        <input
+          className="search-input"
+          type="search"
+          autoComplete="off"
+          placeholder={`In ${location?.name ?? 'diesem Lagerort'} suchen`}
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          aria-label="Im Lagerort suchen"
+        />
+      )}
+
+      {shown && data && data.length > 0 && shown.length === 0 && (
+        <div className="empty">
+          <p>Hier nichts gefunden.</p>
+          <Link className="text-button" to={`/suche?q=${encodeURIComponent(filter)}&filter=all`}>
+            In allen Lagerorten suchen
+          </Link>
+        </div>
+      )}
+
+      {shown && shown.length > 0 && (
         <ul className="product-list">
-          {data.map((p) => (
+          {shown.map((p) => (
             <li key={p.id} className="product-row">
               <Link to={`/produkt/${p.id}`} className="product-row__main">
                 <ProductImage src={p.image_url} name={p.name} />

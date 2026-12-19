@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from ..config import Settings
@@ -16,6 +16,19 @@ from ..services import stock as stock_service
 from ..services.off_client import OpenFoodFactsClient
 
 router = APIRouter(prefix="/products", tags=["Produkte"])
+
+
+@router.get("", response_model=list[ProductWithStock])
+def search_products(
+    q: str = Query("", max_length=100, description="Suchbegriff (Name, Marke, Barcode)"),
+    in_stock: bool = Query(False, description="nur Produkte, die gerade vorrätig sind"),
+    with_min_stock: bool = Query(False, description="nur Produkte mit Mindestbestand"),
+    session: Session = Depends(get_session),
+):
+    """Alle bekannten Produkte, auf Wunsch gefiltert. Ohne Filter auch Produkte mit Bestand 0."""
+    return product_service.search_products(
+        session, q, only_in_stock=in_stock, only_with_min_stock=with_min_stock
+    )
 
 
 @router.get("/lookup/{barcode}", response_model=LookupResult)

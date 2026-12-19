@@ -29,6 +29,12 @@ Attribute jedes Sensors:
 - `namen`: nur die Produktnamen als einfache Liste
 
 Den Mindestbestand stellst du in der App auf der Produktseite ein (Produkt antippen → „Mindestbestand“).
+
+Alle Produkte mit Mindestbestand (auch ausgebuchte) findest du auf der Startseite unter „Mindestbestände verwalten“. Dort kannst du den Mindestbestand mit „Entfernen“ wieder löschen.
+
+## Suche
+
+Auf der Startseite „Produkt suchen“ antippen und einen Teil des Namens, der Marke oder des Barcodes eingeben. Umlaute und Groß-/Kleinschreibung sind egal, mehrere Wörter dürfen in beliebiger Reihenfolge stehen. In einem vollen Lagerort gibt es oben zusätzlich ein Suchfeld, das nur diesen Lagerort filtert.
 Vorschau der Daten: `<Adresse der App>/api/ha/sensors`
 
 Hinweis: Diese Sensoren lassen sich in Home Assistant nicht umbenennen. Nach einem Neustart von Home Assistant können sie bis zu einer Minute fehlen.

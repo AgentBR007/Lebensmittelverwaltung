@@ -66,6 +66,13 @@ export const api = {
   locationStock: (id: number) => request<ProductWithStock[]>(`locations/${id}/stock`),
   // Lookup darf länger dauern (Open Food Facts)
   lookup: (barcode: string) => request<LookupResult>(`products/lookup/${encodeURIComponent(barcode)}`, {}, 15000),
+  searchProducts: (q: string, filter: 'in_stock' | 'all' | 'min_stock') => {
+    const params = new URLSearchParams()
+    if (q.trim()) params.set('q', q.trim())
+    if (filter === 'in_stock') params.set('in_stock', 'true')
+    if (filter === 'min_stock') params.set('with_min_stock', 'true')
+    return request<ProductWithStock[]>(`products?${params}`)
+  },
   product: (id: number) => request<ProductWithStock>(`products/${id}`),
   createProduct: (data: ProductCreate) => request<ProductWithStock>('products', json(data)),
   updateProduct: (id: number, data: { min_stock?: number | null }) =>

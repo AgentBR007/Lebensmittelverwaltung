@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.0
+
+- Suche über alle Produkte (Name, Marke, Barcode; Umlaute und Groß-/Kleinschreibung egal)
+- Filter direkt in der Liste eines Lagerorts
+- Liste aller Produkte mit Mindestbestand, auch wenn der Bestand 0 ist; Mindestbestand dort mit einem Tipp entfernbar
+
 ## 0.2.0
 
 - Mindestbestand pro Produkt (über alle Lagerorte zusammen)

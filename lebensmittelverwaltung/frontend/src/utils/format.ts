@@ -85,3 +85,20 @@ export function productCount(n: number): string {
   if (n === 0) return 'leer'
   return n === 1 ? '1 Produkt' : `${n} Produkte`
 }
+
+/** Kleinschreibung ohne Umlaut-Akzente: "Käse" → "kase" (wie im Backend) */
+export function fold(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+}
+
+/** Alle eingegebenen Wörter müssen im Text vorkommen, Reihenfolge egal */
+export function matchesQuery(query: string, ...fields: Array<string | null | undefined>): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return true
+  const haystack = fold(fields.filter(Boolean).join(' '))
+  return words.every((w) => haystack.includes(w))
+}

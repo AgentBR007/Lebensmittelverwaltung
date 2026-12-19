@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from datetime import timedelta
 
 from sqlalchemy import select
@@ -179,3 +180,39 @@ def update_product(session: Session, product_id: int, data: ProductUpdate) -> Pr
     bump_revision(session)
     session.commit()
     return get_product(session, product_id)
+
+
+def _fold(text: str) -> str:
+    """Kleinschreibung ohne Akzente/Umlaute: "Käse" → "kase", "Straße" → "strasse"."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def search_products(
+    session: Session,
+    query: str = "",
+    only_in_stock: bool = False,
+    only_with_min_stock: bool = False,
+    limit: int = 200,
+) -> list[ProductWithStock]:
+    """Sucht in Name, Marke und Barcode. Alle eingegebenen Wörter müssen vorkommen
+    (Reihenfolge egal), Groß-/Kleinschreibung und Umlaute spielen keine Rolle."""
+    words = _fold(query).split()
+    products = session.scalars(
+        select(Product).options(selectinload(Product.batches)).execution_options(populate_existing=True)
+    ).all()
+    result: list[ProductWithStock] = []
+    for p in products:
+        if only_with_min_stock and not p.min_stock:
+            continue
+        item = to_product_with_stock(p)
+        if only_in_stock and item.total_quantity <= 0:
+            continue
+        if words:
+            haystack = _fold(" ".join(filter(None, [p.name, p.brand, p.barcode])))
+            if not all(w in haystack for w in words):
+                continue
+        result.append(item)
+    # Zuerst Produkte im Bestand, dann alphabetisch
+    result.sort(key=lambda x: (x.total_quantity <= 0, _fold(x.name)))
+    return result[:limit]

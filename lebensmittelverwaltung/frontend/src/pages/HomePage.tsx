@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import { LOCATION_ICONS, PenIcon } from '../components/Icons'
+import { LOCATION_ICONS, PenIcon, SearchIcon } from '../components/Icons'
 import { ScanButton } from '../components/common'
 import { useLocations } from '../hooks/useLocations'
 import { formatToday, productCount } from '../utils/format'
@@ -21,6 +21,11 @@ export function HomePage() {
           </p>
         )}
       </header>
+
+      <Link to="/suche" className="search-bar">
+        <SearchIcon size={20} />
+        Produkt suchen
+      </Link>
 
       {error && <p className="form-error">{error}</p>}
 
@@ -44,6 +49,10 @@ export function HomePage() {
               )
             })}
       </nav>
+
+      <Link to="/suche?filter=min_stock" className="manual-link manual-link--first">
+        Mindestbestände verwalten
+      </Link>
 
       <Link to="/neu" className="manual-link">
         <PenIcon size={20} />

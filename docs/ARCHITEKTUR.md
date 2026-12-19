@@ -108,6 +108,7 @@ Regeln:
 | GET | `/api/locations` | 4 Lagerorte mit Anzahl und fälligen MHDs |
 | GET | `/api/locations/{id}/stock` | Produkte eines Lagerorts mit Chargen |
 | GET | `/api/products/lookup/{barcode}` | Barcode-Suche |
+| GET | `/api/products?q=&in_stock=&with_min_stock=` | Suche in Name, Marke, Barcode (Teilwörter, Umlaute egal) |
 | POST | `/api/products` | Produkt anlegen (ohne Dubletten) |
 | GET/PATCH | `/api/products/{id}` | Produkt lesen / ändern (u. a. `min_stock`) |
 | GET | `/api/ha/sensors` | Vorschau der Home-Assistant-Sensoren |
