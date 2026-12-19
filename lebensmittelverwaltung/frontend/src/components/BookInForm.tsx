@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 
 import { api, ApiError } from '../api/client'
+import { useApiData } from '../hooks/useLiveData'
 import { UNITS, type LocationSummary, type ProductSuggestion, type ProductWithStock, type Unit } from '../api/types'
 import { addDays, addMonths, formatDate, parseQuantity, toIsoDate } from '../utils/format'
 import { LocationPicker, QuantityStepper } from './common'
+import { guessSorte, SorteInput } from './SorteInput'
 
 export interface BookedInfo {
   product: ProductWithStock
@@ -44,8 +46,14 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
   const [mhd, setMhd] = useState('')
   const [name, setName] = useState(suggestion?.name ?? '')
   const [brand, setBrand] = useState(suggestion?.brand ?? '')
+  const [sorte, setSorte] = useState(product?.sorte ?? '')
+  const [sorteTouched, setSorteTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { data: sorten } = useApiData(api.sorten, [])
+
+  // Vorschlag aus dem Produktnamen, solange noch nichts eingetragen ist
+  const guess = !sorte.trim() && sorten ? guessSorte(`${name} ${brand}`, sorten) : null
 
   const today = new Date()
   const quick: Array<[string, Date]> = [
@@ -74,8 +82,11 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
           image_url: suggestion?.image_url ?? null,
           package_size: suggestion?.package_size ?? null,
           unit,
+          sorte: sorte.trim() || null,
           source: suggestion ? 'off' : 'manual',
         })
+      } else if (sorteTouched && (sorte.trim() || null) !== (target.sorte ?? null)) {
+        target = await api.updateProduct(target.id, { sorte: sorte.trim() || null })
       }
       await api.bookIn({ product_id: target.id, location_id: locationId, quantity, best_before: mhd || null })
       try {
@@ -130,6 +141,33 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
             ))}
           </div>
         )}
+      </section>
+
+      <section className="form-section">
+        <h2>
+          Sorte <span className="optional">optional</span>
+        </h2>
+        <SorteInput
+          value={sorte}
+          onChange={(v) => {
+            setSorte(v)
+            setSorteTouched(true)
+          }}
+          sorten={sorten ?? []}
+        />
+        {guess && (
+          <button
+            type="button"
+            className="sorte-guess"
+            onClick={() => {
+              setSorte(guess)
+              setSorteTouched(true)
+            }}
+          >
+            Vorschlag: <strong>{guess}</strong> übernehmen
+          </button>
+        )}
+        <p className="muted min-stock-form__hint">Damit erkennt die App, welche Rezepte du mixen kannst, z. B. „Gin“ oder „Weißer Rum“.</p>
       </section>
 
       <section className="form-section">

@@ -103,6 +103,12 @@ class ProductBase(BaseModel):
 class ProductCreate(ProductBase):
     barcode: str | None = None
     source: Literal["off", "manual"] = "manual"
+    sorte: str | None = Field(default=None, max_length=80)
+
+    @field_validator("sorte")
+    @classmethod
+    def _clean_sorte(cls, v: str | None) -> str | None:
+        return " ".join((v or "").split()) or None
 
     @field_validator("barcode")
     @classmethod

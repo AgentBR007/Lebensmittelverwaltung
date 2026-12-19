@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.3
+
+- Neu: Beim Einbuchen (Scan, ohne Barcode, „Mehr einbuchen“) kann jetzt direkt die Sorte eingetragen werden, mit Vorschlägen beim Tippen und einem automatischen Vorschlag aus dem Produktnamen
+- Bei bereits bekannten Produkten lässt sich die Sorte beim Einbuchen ebenfalls ergänzen oder ändern
+
 ## 0.6.2
 
 - Abgesichert: Ein Fehler beim Anlegen der Standardrezepte kann den Start des Add-ons nicht mehr verhindern; die Rezepte werden beim nächsten Start nachgeholt

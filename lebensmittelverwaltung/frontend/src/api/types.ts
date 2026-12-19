@@ -72,6 +72,7 @@ export interface ProductCreate {
   image_url?: string | null
   package_size?: string | null
   unit: Unit
+  sorte?: string | null
   source: 'off' | 'manual'
 }
 

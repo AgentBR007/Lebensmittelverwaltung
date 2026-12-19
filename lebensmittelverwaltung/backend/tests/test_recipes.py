@@ -140,3 +140,11 @@ def test_broken_seed_does_not_block_start(make_client, monkeypatch):
     monkeypatch.undo()
     with make_client() as c:  # nächster Start holt die Rezepte nach
         assert len(c.get("/api/recipes").json()) >= 25
+
+
+def test_product_can_be_created_with_sorte(client):
+    r = client.post("/api/products", json={"name": "Bacardi Carta Blanca", "sorte": "  Weißer   Rum "})
+    assert r.status_code == 201
+    assert r.json()["sorte"] == "Weißer Rum"
+    r = client.post("/api/products", json={"name": "Ohne Sorte", "sorte": "  "})
+    assert r.json()["sorte"] is None
