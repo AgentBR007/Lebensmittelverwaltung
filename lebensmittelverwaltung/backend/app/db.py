@@ -1,5 +1,6 @@
 """Datenbank-Engine, Sessions und Initialisierung (SQLite)."""
 
+import logging
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine, event, inspect, select, text
@@ -57,12 +58,6 @@ def init_db(engine: Engine) -> None:
                 for loc in DEFAULT_LOCATIONS:
                     session.add(models.StorageLocation(**loc))
             session.add(models.Meta(key="locations_seeded", value="1"))
-        # Standardrezepte einmalig anlegen (gelöschte kommen nicht wieder)
-        if session.get(models.Meta, "recipes_seeded") is None:
-            from .services.recipes import seed_standard_recipes
-
-            seed_standard_recipes(session)
-            session.add(models.Meta(key="recipes_seeded", value="1"))
         if session.get(models.Meta, "revision") is None:
             session.add(models.Meta(key="revision", value="0"))
         version = session.get(models.Meta, "schema_version")
@@ -71,6 +66,26 @@ def init_db(engine: Engine) -> None:
         else:
             version.value = str(SCHEMA_VERSION)
         session.commit()
+    _seed_recipes(factory)
+
+
+def _seed_recipes(factory: sessionmaker[Session]) -> None:
+    """Standardrezepte einmalig anlegen (gelöschte kommen nicht wieder).
+    Ein Fehler hier darf den Start der App nie verhindern."""
+    from . import models
+
+    with factory() as session:
+        if session.get(models.Meta, "recipes_seeded") is not None:
+            return
+        try:
+            from .services.recipes import seed_standard_recipes
+
+            seed_standard_recipes(session)
+            session.add(models.Meta(key="recipes_seeded", value="1"))
+            session.commit()
+        except Exception:  # noqa: BLE001
+            session.rollback()
+            logging.getLogger(__name__).exception("Standardrezepte konnten nicht angelegt werden")
 
 
 SCHEMA_VERSION = 4

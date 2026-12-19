@@ -74,6 +74,7 @@ export LMV_CA_CERT_FILE="$SSL_DIR/ca.crt"
 export LMV_HTTPS_PORT="$HTTPS_PORT"
 export LMV_EXPIRY_WARNING_DAYS="${WARN_DAYS:-3}"
 
+echo "[Vorrat] Version $(python3 -c 'import app; print(app.__version__)')"
 # Datenbank einmal vorbereiten, bevor zwei Prozesse starten
 python3 -c "from app.config import get_settings; from app.db import make_engine, init_db; s=get_settings(); s.data_dir.mkdir(parents=True, exist_ok=True); init_db(make_engine(s.database_url))"
 

@@ -165,7 +165,7 @@ def list_sorten(session: Session) -> list[SorteOut]:
 
 
 def seed_standard_recipes(session: Session) -> None:
-    from ..data.standard_recipes import STANDARD_RECIPES
+    from ..standard_recipes import STANDARD_RECIPES
 
     for item in STANDARD_RECIPES:
         recipe = Recipe(

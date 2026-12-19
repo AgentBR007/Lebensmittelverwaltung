@@ -125,3 +125,18 @@ def test_search_finds_product_by_sorte(client):
     mk(client, "Bacardi Carta Blanca", sorte="Weißer Rum")
     names = [p["name"] for p in client.get("/api/products", params={"q": "rum"}).json()]
     assert names == ["Bacardi Carta Blanca"]
+
+
+def test_broken_seed_does_not_block_start(make_client, monkeypatch):
+    import app.services.recipes as rec
+
+    def boom(session):
+        raise ModuleNotFoundError("simuliert")
+
+    monkeypatch.setattr(rec, "seed_standard_recipes", boom)
+    with make_client() as c:  # App startet trotzdem
+        assert c.get("/api/locations").status_code == 200
+        assert c.get("/api/recipes").json() == []
+    monkeypatch.undo()
+    with make_client() as c:  # nächster Start holt die Rezepte nach
+        assert len(c.get("/api/recipes").json()) >= 25

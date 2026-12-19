@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.2
+
+- Abgesichert: Ein Fehler beim Anlegen der Standardrezepte kann den Start des Add-ons nicht mehr verhindern; die Rezepte werden beim nächsten Start nachgeholt
+- Das Add-on-Log zeigt beim Start die Versionsnummer
+
 ## 0.6.1
 
 - Behoben: Das Add-on startete nach dem Update auf 0.6.0 nicht, weil die Standardrezepte im Add-on fehlten
