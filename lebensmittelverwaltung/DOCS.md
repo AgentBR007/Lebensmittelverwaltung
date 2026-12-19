@@ -52,3 +52,13 @@ Nach einer Änderung das Add-on neu starten. Das Zertifikat wird dann automatisc
 ## Port
 
 `8443` ist die sichere Adresse. Wer sie nicht braucht (z. B. mit Home Assistant Cloud), kann den Port im Reiter „Netzwerk“ leeren.
+
+## Umlagern
+
+Wenn du etwas an einen anderen Ort legst (z. B. Milch vom Vorratsschrank in den Kühlschrank):
+
+- **Per Scan:** Scanner öffnen, oben „Umlagern“ wählen, Packung scannen.
+- **Aus der Liste:** In einem Lagerort den Pfeil neben dem Produkt antippen.
+- **Von der Produktseite:** „Umlagern“ antippen.
+
+Dann den neuen Lagerort wählen und die Menge prüfen. Das **MHD wird immer neu abgefragt**, weil sich die Haltbarkeit mit dem Ort ändert. Du wählst ein Datum, „Wie bisher“ oder „Ohne MHD“. Erst dann lässt sich umlagern.

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.4.0
+
+- Umlagern zwischen Lagerorten: per Scan (dritter Modus „Umlagern“), über den Pfeil-Button in der Lagerort-Liste oder auf der Produktseite
+- Beim Umlagern wird das MHD immer neu abgefragt (Datum, „Wie bisher“ oder „Ohne MHD“); Hinweis beim Ein- und Auftauen
+- Der Gesamtbestand bleibt gleich, daher kein falscher Nachkaufen-Alarm; Umlagern ist eine einzige Transaktion
+- Keine Datenbankänderung: ein Zurück auf 0.3.0 ist jederzeit möglich
+
+
 ## 0.3.0
 
 - Suche über alle Produkte (Name, Marke, Barcode; Umlaute und Groß-/Kleinschreibung egal)

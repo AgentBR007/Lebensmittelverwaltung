@@ -5,10 +5,13 @@ import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CloseIcon, KeyboardIcon } from '../components/Icons'
 import { isValidGtin, normalizeBarcode } from '../utils/gtin'
 
+type Mode = 'in' | 'out' | 'move'
+
 export function ScannerPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const mode = params.get('modus') === 'aus' ? 'out' : 'in'
+  const modus = params.get('modus')
+  const mode: Mode = modus === 'aus' ? 'out' : modus === 'umlagern' ? 'move' : 'in'
   const ort = params.get('ort')
   const [manual, setManual] = useState(false)
   const [code, setCode] = useState('')
@@ -20,12 +23,14 @@ export function ScannerPage() {
     const next = new URLSearchParams()
     if (ort) next.set('ort', ort)
     if (mode === 'out') next.set('modus', 'aus')
+    if (mode === 'move') next.set('modus', 'umlagern')
     navigate(`/barcode/${barcode}?${next}`, { replace: true })
   }
 
-  const setMode = (m: 'in' | 'out') => {
+  const setMode = (m: Mode) => {
     const next = new URLSearchParams(params)
     if (m === 'out') next.set('modus', 'aus')
+    else if (m === 'move') next.set('modus', 'umlagern')
     else next.delete('modus')
     setParams(next, { replace: true })
   }
@@ -54,6 +59,9 @@ export function ScannerPage() {
           </button>
           <button role="radio" aria-checked={mode === 'out'} className={mode === 'out' ? 'is-selected' : ''} onClick={() => setMode('out')}>
             Ausbuchen
+          </button>
+          <button role="radio" aria-checked={mode === 'move'} className={mode === 'move' ? 'is-selected' : ''} onClick={() => setMode('move')}>
+            Umlagern
           </button>
         </div>
       </div>

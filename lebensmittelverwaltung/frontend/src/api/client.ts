@@ -81,6 +81,13 @@ export const api = {
     request<Batch>('stock', json(data)),
   consumeBatch: (batchId: number, quantity: number) =>
     request<Batch | null>(`stock/${batchId}/consume`, json({ quantity })),
+  moveStock: (data: {
+    product_id: number
+    from_location_id: number
+    to_location_id: number
+    quantity: number
+    best_before: string | null
+  }) => request<ProductWithStock>('stock/move', json(data)),
   deleteBatch: (batchId: number) => request<void>(`stock/${batchId}`, { method: 'DELETE' }),
   consumeProduct: (productId: number, quantity: number, locationId?: number | null) =>
     request<ConsumeResult>(`products/${productId}/consume`, json({ quantity, location_id: locationId ?? null })),

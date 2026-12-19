@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .gtin import is_valid_barcode, normalize_barcode
 
@@ -143,6 +143,24 @@ class BookInRequest(BaseModel):
     location_id: int
     quantity: float = Field(gt=0, le=100000)
     best_before: date | None = None
+
+
+class MoveRequest(BaseModel):
+    """Umlagern: Menge von einem Lagerort in einen anderen. Das MHD wird
+    immer neu angegeben (None = ohne MHD), weil sich die Haltbarkeit durch
+    den neuen Lagerort ändert."""
+
+    product_id: int
+    from_location_id: int
+    to_location_id: int
+    quantity: float = Field(gt=0, le=100000)
+    best_before: date | None = None
+
+    @model_validator(mode="after")
+    def _different_locations(self):
+        if self.from_location_id == self.to_location_id:
+            raise ValueError("Quell- und Ziel-Lagerort müssen verschieden sein")
+        return self
 
 
 class ConsumeRequest(BaseModel):

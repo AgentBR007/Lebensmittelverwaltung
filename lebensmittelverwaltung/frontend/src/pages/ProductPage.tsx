@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { api, ApiError } from '../api/client'
 import type { Batch } from '../api/types'
 import { BookInForm } from '../components/BookInForm'
 import { BatchList, PageHeader, ProductImage } from '../components/common'
 import { MinStockEditor } from '../components/MinStockEditor'
+import { MoveForm } from '../components/MoveForm'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
@@ -20,6 +21,9 @@ export function ProductPage() {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const fromParam = params.get('umlagern')
+  const [moving, setMoving] = useState(fromParam !== null)
 
   if (loading && !product) {
     return (
@@ -71,7 +75,26 @@ export function ProductPage() {
       <h3 className="section-title">Chargen</h3>
       <BatchList batches={product.batches} unit={product.unit} locations={locations} busy={busy} onConsume={consume} />
 
-      {adding ? (
+      {moving ? (
+        <>
+          <h3 className="section-title">Umlagern</h3>
+          <MoveForm
+            product={product}
+            locations={locations}
+            defaultFromId={fromParam ? Number(fromParam) : null}
+            onMoved={({ quantity, fromId, toId }) => {
+              const name = (i: number) => locations.find((l) => l.id === i)?.name ?? '?'
+              toast(`${formatQuantity(quantity, product.unit)} ${product.name}: ${name(fromId)} → ${name(toId)}`)
+              setMoving(false)
+              setParams({}, { replace: true })
+              refresh()
+            }}
+          />
+          <button className="text-button" onClick={() => setMoving(false)}>
+            Abbrechen
+          </button>
+        </>
+      ) : adding ? (
         <>
           <h3 className="section-title">Mehr einbuchen</h3>
           <BookInForm
@@ -88,6 +111,11 @@ export function ProductPage() {
         </>
       ) : (
         <div className="sticky-action">
+          {product.total_quantity > 0 && (
+            <button className="secondary-button" onClick={() => setMoving(true)}>
+              Umlagern
+            </button>
+          )}
           <button className="secondary-button" onClick={() => setAdding(true)}>
             Mehr einbuchen
           </button>

@@ -14,6 +14,7 @@ from ..schemas import (
     BookInRequest,
     ConsumeResult,
     LocationSummary,
+    MoveRequest,
     ProductWithStock,
 )
 from .products import batch_sort_key, get_product, to_product_with_stock
@@ -71,36 +72,41 @@ def location_stock(session: Session, location_id: int) -> list[ProductWithStock]
     return items
 
 
-def book_in(session: Session, req: BookInRequest) -> StockBatch:
-    """Bucht eine Menge ein. Wird dasselbe Produkt am selben Tag mit gleichem
-    MHD in denselben Lagerort gebucht, wird die vorhandene Charge erhöht
-    (z. B. drei Joghurts nacheinander gescannt = eine Charge)."""
-    get_product(session, req.product_id)
-    get_location(session, req.location_id)
-
+def _add_to_batch(
+    session: Session, product_id: int, location_id: int, quantity: float, best_before: date | None
+) -> StockBatch:
+    """Fügt eine Menge hinzu (ohne Commit). Wird dasselbe Produkt am selben Tag
+    mit gleichem MHD in denselben Lagerort gebucht, wird die vorhandene Charge
+    erhöht (z. B. drei Joghurts nacheinander gescannt = eine Charge)."""
     now = utcnow()
     start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
     stmt = select(StockBatch).where(
-        StockBatch.product_id == req.product_id,
-        StockBatch.location_id == req.location_id,
+        StockBatch.product_id == product_id,
+        StockBatch.location_id == location_id,
         StockBatch.created_at >= start_of_day,
     )
-    stmt = stmt.where(
-        StockBatch.best_before.is_(None) if req.best_before is None else StockBatch.best_before == req.best_before
-    )
+    stmt = stmt.where(StockBatch.best_before.is_(None) if best_before is None else StockBatch.best_before == best_before)
     batch = session.scalars(stmt.order_by(StockBatch.id)).first()
 
     if batch is not None:
-        batch.quantity = _round(batch.quantity + req.quantity)
+        batch.quantity = _round(batch.quantity + quantity)
     else:
         batch = StockBatch(
-            product_id=req.product_id,
-            location_id=req.location_id,
-            quantity=_round(req.quantity),
-            best_before=req.best_before,
+            product_id=product_id,
+            location_id=location_id,
+            quantity=_round(quantity),
+            best_before=best_before,
             created_at=now,
         )
         session.add(batch)
+    return batch
+
+
+def book_in(session: Session, req: BookInRequest) -> StockBatch:
+    """Bucht eine Menge ein."""
+    get_product(session, req.product_id)
+    get_location(session, req.location_id)
+    batch = _add_to_batch(session, req.product_id, req.location_id, req.quantity, req.best_before)
     bump_revision(session)
     session.commit()
     session.refresh(batch)
@@ -172,3 +178,36 @@ def consume_product(
         remaining_total=_round(sum(b.quantity for b in remaining)),
         batches=[BatchOut.model_validate(b) for b in remaining],
     )
+
+
+def move_stock(session: Session, req: MoveRequest) -> ProductWithStock:
+    """Lagert eine Menge von einem Lagerort in einen anderen um.
+
+    Aus dem Quell-Lagerort wird nach MHD ausgebucht (älteste zuerst), im Ziel
+    mit dem neu angegebenen MHD eingebucht. Beides passiert in einer einzigen
+    Transaktion: Schlägt etwas fehl, bleibt der Bestand unverändert. Der
+    Gesamtbestand des Produkts ändert sich nicht."""
+    product = get_product(session, req.product_id)
+    get_location(session, req.from_location_id)
+    get_location(session, req.to_location_id)
+
+    source = sorted((b for b in product.batches if b.location_id == req.from_location_id), key=batch_sort_key)
+    available = sum(b.quantity for b in source)
+    if req.quantity > available + EPS:
+        raise ConflictError(f"Nicht genug Bestand im Quell-Lagerort (vorhanden: {available:g})")
+
+    left = req.quantity
+    for b in source:
+        if left <= EPS:
+            break
+        take = min(b.quantity, left)
+        left = _round(left - take)
+        rest = _round(b.quantity - take)
+        if rest <= EPS:
+            session.delete(b)
+        else:
+            b.quantity = rest
+    _add_to_batch(session, req.product_id, req.to_location_id, req.quantity, req.best_before)
+    bump_revision(session)
+    session.commit()
+    return to_product_with_stock(get_product(session, req.product_id))

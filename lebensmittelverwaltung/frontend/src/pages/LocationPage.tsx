@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { api, ApiError } from '../api/client'
 import { ExpiryBadge, PageHeader, ProductImage, ScanButton } from '../components/common'
-import { MinusIcon } from '../components/Icons'
+import { MinusIcon, MoveIcon } from '../components/Icons'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
@@ -89,6 +89,13 @@ export function LocationPage() {
                   </span>
                 </span>
                 <span className="product-row__qty">{formatQuantity(p.total_quantity, p.unit)}</span>
+              </Link>
+              <Link
+                className="round-button"
+                aria-label={`${p.name} umlagern`}
+                to={`/produkt/${p.id}?umlagern=${id}`}
+              >
+                <MoveIcon size={20} />
               </Link>
               <button
                 className="round-button"

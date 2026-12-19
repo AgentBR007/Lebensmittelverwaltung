@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { Batch, LookupResult, ProductWithStock } from '../api/types'
 import { BookInForm, type BookedInfo } from '../components/BookInForm'
+import { MoveForm, type MovedInfo } from '../components/MoveForm'
 import { BatchList, PageHeader, ProductImage } from '../components/common'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
@@ -32,13 +33,15 @@ export function BarcodePage() {
   const { refresh } = useLive()
   const { locations } = useLocations()
   const { data, error, loading } = useApiData(() => api.lookup(code), [code])
-  const [mode, setMode] = useState<'in' | 'out'>(params.get('modus') === 'aus' ? 'out' : 'in')
+  const startMode = params.get('modus')
+  const [mode, setMode] = useState<'in' | 'out' | 'move'>(startMode === 'aus' ? 'out' : startMode === 'umlagern' ? 'move' : 'in')
   const [busy, setBusy] = useState(false)
 
-  const backToScanner = (m: 'in' | 'out', locationId?: number | null) => {
+  const backToScanner = (m: 'in' | 'out' | 'move', locationId?: number | null) => {
     const next = new URLSearchParams()
     if (locationId) next.set('ort', String(locationId))
     if (m === 'out') next.set('modus', 'aus')
+    if (m === 'move') next.set('modus', 'umlagern')
     navigate(`/scan?${next}`, { replace: true })
   }
 
@@ -47,6 +50,13 @@ export function BarcodePage() {
     toast(loc ? `${formatQuantity(quantity, product.unit)} ${product.name} im ${loc.name} eingebucht` : 'Eingebucht')
     refresh()
     backToScanner('in', locationId)
+  }
+
+  const onMoved = ({ product, fromId, toId, quantity }: MovedInfo) => {
+    const name = (i: number) => locations.find((l) => l.id === i)?.name ?? '?'
+    toast(`${formatQuantity(quantity, product.unit)} ${product.name}: ${name(fromId)} → ${name(toId)}`)
+    refresh()
+    backToScanner('move', ort)
   }
 
   async function consumeFifo(product: ProductWithStock) {
@@ -120,7 +130,7 @@ export function BarcodePage() {
 
   return (
     <main className="page page--form">
-      <PageHeader title={mode === 'in' ? 'Einbuchen' : 'Ausbuchen'} />
+      <PageHeader title={mode === 'in' ? 'Einbuchen' : mode === 'out' ? 'Ausbuchen' : 'Umlagern'} />
 
       <section className="product-hero">
         <ProductImage src={image} name={title} size={88} />
@@ -143,7 +153,23 @@ export function BarcodePage() {
           <button role="tab" aria-selected={mode === 'out'} className={mode === 'out' ? 'is-selected' : ''} onClick={() => setMode('out')}>
             Ausbuchen
           </button>
+          <button role="tab" aria-selected={mode === 'move'} className={mode === 'move' ? 'is-selected' : ''} onClick={() => setMode('move')}>
+            Umlagern
+          </button>
         </div>
+      )}
+
+      {mode === 'move' && !inStock && (
+        <div className="empty">
+          <p>Dieses Produkt ist nicht im Bestand, es gibt nichts umzulagern.</p>
+          <button className="text-button" onClick={() => setMode('in')}>
+            Stattdessen einbuchen
+          </button>
+        </div>
+      )}
+
+      {mode === 'move' && inStock && product && locations.length > 0 && (
+        <MoveForm key={product.id} product={product} locations={locations} defaultFromId={ort} onMoved={onMoved} />
       )}
 
       {mode === 'out' && !inStock && (

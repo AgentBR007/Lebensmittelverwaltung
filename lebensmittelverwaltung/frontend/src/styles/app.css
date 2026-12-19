@@ -617,10 +617,10 @@ h3 {
 .mode-switch {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   padding: 4px;
   border-radius: 999px;
-  max-width: 320px;
+  max-width: 380px;
   margin-left: auto;
 }
 
@@ -742,7 +742,7 @@ h3 {
 
 .segmented {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   padding: 4px;
   margin-bottom: 20px;
   border-radius: 999px;
@@ -1438,4 +1438,26 @@ h3 {
 
 .product-row--search .pill-button--quiet {
   margin: 0 12px 12px auto;
+}
+
+/* ---------- Umlagern ---------- */
+
+.move-from {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.product-row .round-button + .round-button {
+  margin-left: 4px;
+}
+
+/* Umlagern hat mehr Schnellwahl-Felder als Einbuchen: umbrechen statt überlaufen */
+.book-form .quick-dates:has(.unit-chip:nth-child(5)) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.book-form .quick-dates:has(.unit-chip:nth-child(5)) .unit-chip {
+  padding: 0 14px;
 }

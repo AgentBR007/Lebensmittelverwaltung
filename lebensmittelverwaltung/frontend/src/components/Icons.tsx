@@ -115,3 +115,9 @@ export const SearchIcon = (p: P) => (
     <path d="M16 16l4.5 4.5" />
   </Svg>
 )
+
+export const MoveIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 12h15M14 6.5 19.5 12 14 17.5" />
+  </Svg>
+)

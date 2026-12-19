@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from ..deps import get_session
-from ..schemas import BatchOut, BookInRequest, ConsumeRequest
+from ..schemas import BatchOut, BookInRequest, ConsumeRequest, MoveRequest, ProductWithStock
 from ..services import stock as stock_service
 
 router = APIRouter(prefix="/stock", tags=["Bestand"])
@@ -12,6 +12,12 @@ router = APIRouter(prefix="/stock", tags=["Bestand"])
 def book_in(data: BookInRequest, session: Session = Depends(get_session)):
     """Einbuchen."""
     return stock_service.book_in(session, data)
+
+
+@router.post("/move", response_model=ProductWithStock)
+def move(data: MoveRequest, session: Session = Depends(get_session)):
+    """Umlagern in einen anderen Lagerort (MHD wird neu angegeben)."""
+    return stock_service.move_stock(session, data)
 
 
 @router.post(
