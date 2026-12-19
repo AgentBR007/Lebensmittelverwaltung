@@ -46,7 +46,7 @@ lebensmittelverwaltung/
 - `Product` und `StockBatch` sind getrennte Tabellen. Ein Produkt hat beliebig viele Chargen.
 - Charge: `product_id`, `location_id`, `quantity`, `best_before` (optional), `created_at`
 - `barcode` ist UNIQUE, damit ein Produkt nicht doppelt angelegt werden kann.
-- Beim Start werden die 4 Lagerorte angelegt (nur einmal).
+- Beim allerersten Start werden 4 Standard-Lagerorte angelegt. Danach lassen sie sich in der App frei verwalten.
 
 **Prüfen:**
 ```bash

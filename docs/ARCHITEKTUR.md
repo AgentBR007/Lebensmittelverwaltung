@@ -30,7 +30,7 @@
 |---|---|
 | `app/main.py` | App-Fabrik `create_app()`, Fehlerbehandlung, Router, Ausliefern des gebauten Frontends |
 | `app/config.py` | Einstellungen über Umgebungsvariablen `LMV_*` (Datenordner, OFF-Timeout, Cache-Dauer) |
-| `app/db.py` | SQLite-Engine (WAL, Fremdschlüssel), Tabellen anlegen, die 4 Lagerorte anlegen |
+| `app/db.py` | SQLite-Engine (WAL, Fremdschlüssel), Tabellen anlegen, beim ersten Start 4 Standard-Lagerorte anlegen, Migration |
 | `app/models.py` | Datenmodell (siehe unten) |
 | `app/schemas.py` | Pydantic-Schemas für Ein- und Ausgabe, Validierung |
 | `app/gtin.py` | EAN/GTIN-Prüfziffer |
@@ -105,7 +105,7 @@ Regeln:
 |---|---|---|
 | GET | `/api/health` | Lebenszeichen |
 | GET | `/api/revision` | Änderungszähler (Sync) |
-| GET | `/api/locations` | 4 Lagerorte mit Anzahl und fälligen MHDs |
+| GET | `/api/locations` | Lagerorte mit Anzahl und fälligen MHDs |
 | POST | `/api/locations` | Lagerort anlegen (Name, Symbol, Farbe) |
 | PATCH/DELETE | `/api/locations/{id}` | Lagerort ändern / leeren Lagerort löschen |
 | PUT | `/api/locations/order` | Reihenfolge der Lagerorte |
