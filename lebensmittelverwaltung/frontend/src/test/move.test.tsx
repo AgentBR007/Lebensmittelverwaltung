@@ -9,7 +9,7 @@ const loc = (id: number, key: string, name: string, icon = 'fridge'): LocationSu
 })
 const locations = [loc(1, 'kuehlschrank', 'Kühlschrank'), loc(2, 'gefrierschrank', 'Gefrierschrank', 'freezer'), loc(3, 'vorratsschrank', 'Vorratsschrank')]
 const product: ProductWithStock = {
-  id: 7, barcode: null, name: 'Milch', brand: null, image_url: null, package_size: null, unit: 'l', min_stock: null, sorte: null,
+  id: 7, barcode: null, name: 'Milch', brand: null, image_url: null, package_size: null, unit: 'l', min_stock: null, sorte: null, package_amount: null,
   source: 'manual', created_at: '2026-12-19T00:00:00', total_quantity: 2, below_min_stock: false,
   next_best_before: '2027-06-01',
   batches: [{ id: 1, product_id: 7, location_id: 3, quantity: 2, best_before: '2027-06-01', created_at: '2026-12-19T00:00:00' }],

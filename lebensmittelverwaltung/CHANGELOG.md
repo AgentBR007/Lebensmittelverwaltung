@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.7.0
+
+- Neu: Flaschen- bzw. Packungsgröße bei Produkten in ml, l, g oder kg („Inhalt pro Flasche“, z. B. 700 ml)
+- Einbuchen wahlweise in Flaschen („2 Flaschen“ = 1.400 ml) oder in ml
+- Ausbuchen bei ml/g-Produkten über eine Auswahl: 2 cl, 4 cl, 10 cl, „Flasche leer“ (bucht genau den Rest der angebrochenen Flasche aus), andere Menge oder alles
+- Bestand wird zusätzlich in Flaschen angezeigt („1 Flasche + 1 angebrochene (660 ml)“)
+- Mindestbestand wird bei solchen Produkten in Flaschen eingegeben
+- Bestehende Bestände in ml bleiben unverändert. Wo die Packungsgröße schon bekannt war (z. B. „0,7 l“ von Open Food Facts), wird die Flaschengröße automatisch übernommen; sonst weist die Produktseite darauf hin, sie einmal einzutragen
+
 ## 0.6.5
 
 - Behoben: Beim Umlagern mehrerer Flaschen mit verschiedenen MHDs bekamen alle das älteste MHD. Jetzt behält standardmäßig jede Flasche ihr eigenes MHD („Wie bisher“); die Maske zeigt vorher, welche MHDs mitwandern

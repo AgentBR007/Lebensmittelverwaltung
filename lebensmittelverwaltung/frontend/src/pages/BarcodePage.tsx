@@ -10,6 +10,8 @@ import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
 import { formatQuantity } from '../utils/format'
+import { isMeasured } from '../utils/packages'
+import { ConsumeSheet } from '../components/ConsumeSheet'
 
 function statusNote(r: LookupResult): { text: string; tone: 'info' | 'warn' } | null {
   switch (r.status) {
@@ -36,6 +38,7 @@ export function BarcodePage() {
   const startMode = params.get('modus')
   const [mode, setMode] = useState<'in' | 'out' | 'move'>(startMode === 'aus' ? 'out' : startMode === 'umlagern' ? 'move' : 'in')
   const [busy, setBusy] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   const backToScanner = (m: 'in' | 'out' | 'move', locationId?: number | null) => {
     const next = new URLSearchParams()
@@ -59,10 +62,12 @@ export function BarcodePage() {
     backToScanner('move', ort)
   }
 
-  async function consumeFifo(product: ProductWithStock) {
+  async function consumeFifo(product: ProductWithStock, chosen?: number) {
+    if (chosen === undefined && isMeasured(product.unit)) return setSheetOpen(true)
+    setSheetOpen(false)
     setBusy(true)
     try {
-      const amount = Math.min(1, product.total_quantity)
+      const amount = chosen ?? Math.min(1, product.total_quantity)
       await api.consumeProduct(product.id, amount)
       toast(`${formatQuantity(amount, product.unit)} ${product.name} ausgebucht`)
       refresh()
@@ -184,8 +189,19 @@ export function BarcodePage() {
       {mode === 'out' && inStock && product && (
         <section className="consume">
           <button className="primary-button primary-button--out" disabled={busy} onClick={() => consumeFifo(product)}>
-            {formatQuantity(Math.min(1, product.total_quantity), product.unit)} ausbuchen
+            {isMeasured(product.unit) ? 'Ausbuchen …' : `${formatQuantity(Math.min(1, product.total_quantity), product.unit)} ausbuchen`}
           </button>
+          {sheetOpen && (
+            <ConsumeSheet
+              title={product.name}
+              unit={product.unit}
+              packageAmount={product.package_amount}
+              available={product.total_quantity}
+              firstBatch={product.batches[0]?.quantity ?? product.total_quantity}
+              onClose={() => setSheetOpen(false)}
+              onPick={(q) => consumeFifo(product, q)}
+            />
+          )}
           <p className="muted consume__hint">Nimmt zuerst die Charge mit dem ältesten MHD.</p>
           <h3 className="section-title">Chargen</h3>
           <BatchList
@@ -194,6 +210,8 @@ export function BarcodePage() {
             locations={locations}
             busy={busy}
             onConsume={(b, q) => consumeBatch(product, b, q)}
+            packageAmount={product.package_amount}
+            productName={product.name}
           />
         </section>
       )}

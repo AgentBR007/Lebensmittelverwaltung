@@ -75,6 +75,8 @@ class ProductBase(BaseModel):
     package_size: str | None = Field(default=None, max_length=100)
     unit: Unit = "Stk"
     min_stock: float | None = Field(default=None, ge=0, le=100000)
+    # Inhalt einer Flasche/Packung in der Einheit (z. B. 700 bei ml)
+    package_amount: float | None = Field(default=None, gt=0, le=100000)
 
     @field_validator("name")
     @classmethod
@@ -126,6 +128,8 @@ class ProductUpdate(BaseModel):
     brand: str | None = Field(default=None, max_length=200)
     package_size: str | None = Field(default=None, max_length=100)
     unit: Unit | None = None
+    # null oder 0 = Flaschen-/Packungsinhalt entfernen
+    package_amount: float | None = Field(default=None, ge=0, le=100000)
     # null oder 0 = Mindestbestand entfernen
     min_stock: float | None = Field(default=None, ge=0, le=100000)
     # null oder "" = Sorte entfernen
@@ -153,6 +157,7 @@ class ProductOut(BaseModel):
     image_url: str | None
     package_size: str | None
     unit: str
+    package_amount: float | None = None
     min_stock: float | None = None
     sorte: str | None = None
     source: str

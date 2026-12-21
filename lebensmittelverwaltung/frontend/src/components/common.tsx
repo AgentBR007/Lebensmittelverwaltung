@@ -5,6 +5,8 @@ import type { Batch, LocationSummary, Unit } from '../api/types'
 import { useLive } from '../hooks/useLiveData'
 import { expiryLabel, expiryLevel, formatQuantity, parseQuantity } from '../utils/format'
 import { tintVars } from '../utils/locations'
+import { isMeasured } from '../utils/packages'
+import { ConsumeSheet } from './ConsumeSheet'
 import { BackIcon, LOCATION_ICONS, MinusIcon, PlusIcon, ScanIcon } from './Icons'
 
 /** Große Scan-Taste, unten in Daumenreichweite */
@@ -101,12 +103,15 @@ export function QuantityStepper({
   value,
   onChange,
   unit,
+  label,
 }: {
   value: string
   onChange: (v: string) => void
   unit: Unit
+  /** Anzeige statt der Einheit, z. B. "Flaschen" – dann wird in ganzen Schritten gezählt */
+  label?: string
 }) {
-  const step = unit === 'g' || unit === 'ml' ? 100 : 1
+  const step = label ? 1 : unit === 'g' || unit === 'ml' ? 100 : 1
   const current = parseQuantity(value) ?? 0
   const set = (n: number) => onChange(formatQuantity(Math.max(0, Math.round(n * 1000) / 1000)))
   return (
@@ -122,7 +127,7 @@ export function QuantityStepper({
           onFocus={(e) => e.target.select()}
           aria-label="Menge"
         />
-        <span>{unit}</span>
+        <span>{label ?? unit}</span>
       </label>
       <button type="button" className="stepper__btn" aria-label="Mehr" onClick={() => set(current + step)}>
         <PlusIcon />
@@ -171,15 +176,37 @@ export function BatchList({
   locations,
   busy,
   onConsume,
+  packageAmount,
+  productName,
 }: {
   batches: Batch[]
   unit: string
   locations: LocationSummary[]
   busy: boolean
   onConsume: (batch: Batch, quantity: number) => void
+  packageAmount?: number | null
+  productName?: string
 }) {
+  const [sheetFor, setSheetFor] = useState<Batch | null>(null)
   if (batches.length === 0) return <p className="muted">Nichts mehr im Bestand.</p>
+  const measured = isMeasured(unit)
   return (
+    <>
+    {sheetFor && (
+      <ConsumeSheet
+        title={productName ?? 'Ausbuchen'}
+        unit={unit}
+        packageAmount={packageAmount}
+        available={sheetFor.quantity}
+        firstBatch={sheetFor.quantity}
+        onClose={() => setSheetFor(null)}
+        onPick={(q) => {
+          const b = sheetFor
+          setSheetFor(null)
+          onConsume(b, q)
+        }}
+      />
+    )}
     <ul className="batch-list">
       {batches.map((b) => {
         const loc = locations.find((l) => l.id === b.location_id)
@@ -194,10 +221,16 @@ export function BatchList({
               </span>
             </div>
             <div className="batch__actions">
+              {measured ? (
+                <button className="pill-button" disabled={busy} onClick={() => setSheetFor(b)}>
+                  Ausbuchen
+                </button>
+              ) : (
               <button className="pill-button" disabled={busy} onClick={() => onConsume(b, one)} aria-label={`${formatQuantity(one, unit)} ausbuchen`}>
                 −{formatQuantity(one)}
               </button>
-              {b.quantity > 1 && (
+              )}
+              {!measured && b.quantity > 1 && (
                 <button className="pill-button pill-button--quiet" disabled={busy} onClick={() => onConsume(b, b.quantity)}>
                   Alle
                 </button>
@@ -207,5 +240,6 @@ export function BatchList({
         )
       })}
     </ul>
+    </>
   )
 }

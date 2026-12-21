@@ -60,6 +60,13 @@ def init_db(engine: Engine) -> None:
             session.add(models.Meta(key="locations_seeded", value="1"))
         if session.get(models.Meta, "revision") is None:
             session.add(models.Meta(key="revision", value="0"))
+        # Einmalig: Flaschen-/Packungsinhalt aus der vorhandenen Packungsgröße übernehmen
+        if session.get(models.Meta, "package_amounts_filled") is None:
+            from .packages import parse_package_amount
+
+            for product in session.scalars(select(models.Product).where(models.Product.package_amount.is_(None))):
+                product.package_amount = parse_package_amount(product.package_size, product.unit)
+            session.add(models.Meta(key="package_amounts_filled", value="1"))
         version = session.get(models.Meta, "schema_version")
         if version is None:
             session.add(models.Meta(key="schema_version", value=str(SCHEMA_VERSION)))
@@ -88,13 +95,14 @@ def _seed_recipes(factory: sessionmaker[Session]) -> None:
             logging.getLogger(__name__).exception("Standardrezepte konnten nicht angelegt werden")
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # Spalten, die nach der ersten Version dazugekommen sind: (Tabelle, Spalte, SQL-Typ)
 _ADDED_COLUMNS = [
     ("products", "min_stock", "REAL"),
     ("storage_locations", "color", "VARCHAR(30) NOT NULL DEFAULT 'grau'"),
     ("products", "sorte", "VARCHAR(80)"),
+    ("products", "package_amount", "REAL"),
 ]
 
 

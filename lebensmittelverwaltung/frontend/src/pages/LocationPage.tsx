@@ -9,6 +9,9 @@ import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
 import { formatQuantity, matchesQuery, productCount } from '../utils/format'
 import { tintVars } from '../utils/locations'
+import { describeShort, isMeasured } from '../utils/packages'
+import { ConsumeSheet } from '../components/ConsumeSheet'
+import type { ProductWithStock } from '../api/types'
 
 export function LocationPage() {
   const id = Number(useParams().id)
@@ -21,8 +24,11 @@ export function LocationPage() {
   const [filter, setFilter] = useState('')
   const shown = data?.filter((p) => matchesQuery(filter, p.name, p.brand))
 
-  async function takeOne(productId: number, name: string, unit: string, total: number) {
-    const amount = Math.min(1, total)
+  const [sheetFor, setSheetFor] = useState<ProductWithStock | null>(null)
+
+  async function takeOne(productId: number, name: string, unit: string, total: number, chosen?: number) {
+    const amount = chosen ?? Math.min(1, total)
+    setSheetFor(null)
     setBusyId(productId)
     try {
       await api.consumeProduct(productId, amount, id)
@@ -88,7 +94,12 @@ export function LocationPage() {
                     <ExpiryBadge date={p.next_best_before} />
                   </span>
                 </span>
-                <span className="product-row__qty">{formatQuantity(p.total_quantity, p.unit)}</span>
+                <span className="product-row__qty">
+                  {formatQuantity(p.total_quantity, p.unit)}
+                  {p.package_amount && isMeasured(p.unit) ? (
+                    <span className="product-row__packages">{describeShort(p.total_quantity, p.unit, p.package_amount)}</span>
+                  ) : null}
+                </span>
               </Link>
               <Link
                 className="round-button"
@@ -99,15 +110,27 @@ export function LocationPage() {
               </Link>
               <button
                 className="round-button"
-                aria-label={`Eins von ${p.name} ausbuchen`}
+                aria-label={isMeasured(p.unit) ? `Von ${p.name} ausbuchen` : `Eins von ${p.name} ausbuchen`}
                 disabled={busyId === p.id}
-                onClick={() => takeOne(p.id, p.name, p.unit, p.total_quantity)}
+                onClick={() => (isMeasured(p.unit) ? setSheetFor(p) : takeOne(p.id, p.name, p.unit, p.total_quantity))}
               >
                 <MinusIcon size={20} />
               </button>
             </li>
           ))}
         </ul>
+      )}
+
+      {sheetFor && (
+        <ConsumeSheet
+          title={sheetFor.name}
+          unit={sheetFor.unit}
+          packageAmount={sheetFor.package_amount}
+          available={sheetFor.total_quantity}
+          firstBatch={sheetFor.batches[0]?.quantity ?? sheetFor.total_quantity}
+          onClose={() => setSheetFor(null)}
+          onPick={(q) => takeOne(sheetFor.id, sheetFor.name, sheetFor.unit, sheetFor.total_quantity, q)}
+        />
       )}
 
       <ScanButton locationId={id} />

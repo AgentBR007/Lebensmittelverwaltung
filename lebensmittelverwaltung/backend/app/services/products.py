@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..config import Settings
 from ..errors import ConflictError, NotFoundError
+from ..packages import MEASURED_UNITS, parse_package_amount
 from ..gtin import is_valid_barcode, normalize_barcode
 from ..models import OffCacheEntry, Product, StockBatch, utcnow
 from ..schemas import (
@@ -148,6 +149,10 @@ def get_or_create_product(session: Session, data: ProductCreate) -> tuple[Produc
     values = data.model_dump()
     if not values.get("min_stock"):
         values["min_stock"] = None
+    if values.get("unit") not in MEASURED_UNITS:
+        values["package_amount"] = None
+    elif not values.get("package_amount"):
+        values["package_amount"] = parse_package_amount(values.get("package_size"), values["unit"])
     product = Product(**values)
     session.add(product)
     try:
@@ -166,7 +171,7 @@ def get_or_create_product(session: Session, data: ProductCreate) -> tuple[Produc
 def update_product(session: Session, product_id: int, data: ProductUpdate) -> Product:
     product = get_product(session, product_id)
     for field, value in data.model_dump(exclude_unset=True).items():
-        if field == "min_stock":
+        if field in ("min_stock", "package_amount"):
             value = value or None  # 0 = entfernen
         elif field == "name":
             if value is None or not value.strip():
@@ -179,6 +184,8 @@ def update_product(session: Session, product_id: int, data: ProductUpdate) -> Pr
         elif isinstance(value, str):
             value = value.strip() or None
         setattr(product, field, value)
+    if product.unit not in MEASURED_UNITS:
+        product.package_amount = None
     bump_revision(session)
     session.commit()
     return get_product(session, product_id)

@@ -13,6 +13,7 @@ import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
 import { useToast } from '../hooks/useToast'
 import { formatQuantity } from '../utils/format'
+import { describePackages } from '../utils/packages'
 
 export function ProductPage() {
   const id = Number(useParams().id)
@@ -90,6 +91,8 @@ export function ProductPage() {
     )
   }
 
+  const packages = describePackages(product.total_quantity, product.unit, product.package_amount)
+
   return (
     <main className="page page--form">
       <PageHeader title={product.name} subtitle={product.brand ?? undefined} />
@@ -98,6 +101,7 @@ export function ProductPage() {
         <ProductImage src={product.image_url} name={product.name} size={88} />
         <div>
           <p className="product-hero__total">{formatQuantity(product.total_quantity, product.unit)}</p>
+          {packages && <p className="product-hero__packages">{packages}</p>}
           <p className="product-hero__meta">
             {[product.package_size, product.barcode].filter(Boolean).join(', ') || 'ohne Barcode'}
           </p>
@@ -109,7 +113,15 @@ export function ProductPage() {
       <SorteEditor key={`${product.id}-${product.sorte}`} product={product} />
 
       <h3 className="section-title">Chargen</h3>
-      <BatchList batches={product.batches} unit={product.unit} locations={locations} busy={busy} onConsume={consume} />
+      <BatchList
+        batches={product.batches}
+        unit={product.unit}
+        locations={locations}
+        busy={busy}
+        onConsume={consume}
+        packageAmount={product.package_amount}
+        productName={product.name}
+      />
 
       {adding ? (
         <>

@@ -5,6 +5,8 @@ import { api, ApiError } from '../api/client'
 import { UNITS, type ProductWithStock, type Unit } from '../api/types'
 import { useLive } from '../hooks/useLiveData'
 import { useToast } from '../hooks/useToast'
+import { formatQuantity, parseQuantity } from '../utils/format'
+import { isMeasured, packageWord, parsePackageAmount } from '../utils/packages'
 
 /** Name, Marke, Packungsgröße und Einheit eines Produkts korrigieren oder das Produkt löschen */
 export function ProductEditor({ product }: { product: ProductWithStock }) {
@@ -13,6 +15,10 @@ export function ProductEditor({ product }: { product: ProductWithStock }) {
   const [brand, setBrand] = useState(product.brand ?? '')
   const [size, setSize] = useState(product.package_size ?? '')
   const [unit, setUnit] = useState<Unit>(product.unit)
+  const [pkgText, setPkgText] = useState(() => {
+    const n = product.package_amount ?? parsePackageAmount(product.package_size, product.unit)
+    return n ? formatQuantity(n) : ''
+  })
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -23,6 +29,9 @@ export function ProductEditor({ product }: { product: ProductWithStock }) {
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!name.trim()) return setError('Bitte einen Produktnamen eingeben.')
+    const pkg = isMeasured(unit) && pkgText.trim() ? parseQuantity(pkgText) : null
+    if (isMeasured(unit) && pkgText.trim() && !(pkg && pkg > 0))
+      return setError(`Bitte den Inhalt pro ${packageWord(unit)} als Zahl eingeben, z. B. 700.`)
     setBusy(true)
     setError(null)
     try {
@@ -31,6 +40,7 @@ export function ProductEditor({ product }: { product: ProductWithStock }) {
         brand: brand.trim() || null,
         package_size: size.trim() || null,
         unit,
+        package_amount: pkg ?? 0,
       })
       toast('Produkt geändert')
       setEditing(false)
@@ -57,10 +67,23 @@ export function ProductEditor({ product }: { product: ProductWithStock }) {
   }
 
   if (!editing) {
+    const missing = isMeasured(product.unit) && !product.package_amount
     return (
-      <button type="button" className="pill-button pill-button--quiet product-edit-button" onClick={() => setEditing(true)}>
-        Produkt bearbeiten
-      </button>
+      <>
+        {missing && (
+          <div className="package-missing">
+            Trag die {packageWord(product.unit)}ngröße ein, dann kannst du in {packageWord(product.unit, 2)} einbuchen und
+            beim Ausbuchen „{packageWord(product.unit)} leer“ antippen.
+            <br />
+            <button type="button" onClick={() => setEditing(true)}>
+              {packageWord(product.unit)}ngröße eintragen
+            </button>
+          </div>
+        )}
+        <button type="button" className="pill-button pill-button--quiet product-edit-button" onClick={() => setEditing(true)}>
+          Produkt bearbeiten
+        </button>
+      </>
     )
   }
 
@@ -95,6 +118,21 @@ export function ProductEditor({ product }: { product: ProductWithStock }) {
           </button>
         ))}
       </div>
+      {isMeasured(unit) && (
+        <label className="field package-field">
+          <span>Inhalt pro {packageWord(unit)} (optional)</span>
+          <span className="min-stock-form__input">
+            <input
+              inputMode="decimal"
+              placeholder={unit === 'ml' ? 'z. B. 700' : unit === 'l' ? 'z. B. 0,7' : 'z. B. 500'}
+              value={pkgText}
+              onChange={(e) => setPkgText(e.target.value)}
+              aria-label={`Inhalt pro ${packageWord(unit)}`}
+            />
+            <span>{unit}</span>
+          </span>
+        </label>
+      )}
       {unit !== product.unit && product.total_quantity > 0 && (
         <p className="muted min-stock-form__hint">
           Die Zahl im Bestand bleibt gleich ({product.total_quantity} {product.unit} werden zu {product.total_quantity}{' '}

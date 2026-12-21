@@ -89,6 +89,7 @@ export const api = {
       brand?: string | null
       package_size?: string | null
       unit?: Unit
+      package_amount?: number | null
     },
   ) =>
     request<ProductWithStock>(`products/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),

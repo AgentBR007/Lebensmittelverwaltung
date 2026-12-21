@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api/client'
 import { useApiData } from '../hooks/useLiveData'
 import { UNITS, type LocationSummary, type ProductSuggestion, type ProductWithStock, type Unit } from '../api/types'
-import { addDays, addMonths, parseQuantity, toIsoDate } from '../utils/format'
+import { addDays, addMonths, formatQuantity, parseQuantity, toIsoDate } from '../utils/format'
+import { isMeasured, packageWord, parsePackageAmount } from '../utils/packages'
 import { LocationPicker, QuantityStepper } from './common'
 import { MhdInput } from './MhdInput'
 import { guessSorte, SorteInput } from './SorteInput'
@@ -50,12 +51,42 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
   const [brand, setBrand] = useState(suggestion?.brand ?? '')
   const [sorte, setSorte] = useState(product?.sorte ?? '')
   const [sorteTouched, setSorteTouched] = useState(false)
+  // Flaschen-/Packungsinhalt: bei neuen Produkten aus der Packungsgröße vorschlagen
+  const [pkgText, setPkgText] = useState(() => {
+    const n = parsePackageAmount(suggestion?.package_size, product?.unit ?? 'Stk')
+    return n ? formatQuantity(n) : ''
+  })
+  const [pkgTouched, setPkgTouched] = useState(false)
+  const [byPackage, setByPackage] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { data: sorten } = useApiData(api.sorten, [])
 
   // Vorschlag aus dem Produktnamen, solange noch nichts eingetragen ist
   const guess = !sorte.trim() && sorten ? guessSorte(`${name} ${brand}`, sorten) : null
+
+  const measured = isMeasured(unit)
+  const storedPkg = product?.package_amount ?? null
+  const askPkg = measured && !storedPkg // Feld „Inhalt pro Flasche“ zeigen
+  const typedPkg = askPkg ? parseQuantity(pkgText) : null
+  const pkg = measured ? (storedPkg ?? (typedPkg && typedPkg > 0 ? typedPkg : null)) : null
+  const countPackages = byPackage && pkg !== null
+  const word = packageWord(unit)
+
+  function chooseUnit(u: Unit) {
+    setUnit(u)
+    if (!pkgTouched) {
+      const n = parsePackageAmount(suggestion?.package_size, u)
+      setPkgText(n ? formatQuantity(n) : '')
+    }
+    setQty('1')
+  }
+
+  function chooseByPackage(next: boolean) {
+    const n = parseQuantity(qty) ?? 1
+    if (pkg && next !== byPackage) setQty(formatQuantity(next ? Math.max(1, Math.round(n / pkg)) : n * pkg))
+    setByPackage(next)
+  }
 
   const today = new Date()
   const quick: Array<[string, Date]> = [
@@ -68,7 +99,10 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const quantity = parseQuantity(qty)
+    const entered = parseQuantity(qty)
+    const quantity = entered !== null && countPackages && pkg ? Math.round(entered * pkg * 10000) / 10000 : entered
+    if (askPkg && pkgText.trim() && !(typedPkg && typedPkg > 0))
+      return setError(`Bitte den Inhalt pro ${word} als Zahl eingeben, z. B. 700.`)
     if (quantity === null) return setError('Bitte eine gültige Menge eingeben, z. B. 1 oder 1,5.')
     if (!locationId) return setError('Bitte einen Lagerort wählen.')
     if (isNew && !name.trim()) return setError('Bitte einen Produktnamen eingeben.')
@@ -85,11 +119,15 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
           image_url: suggestion?.image_url ?? null,
           package_size: suggestion?.package_size ?? null,
           unit,
+          package_amount: measured ? typedPkg : null,
           sorte: sorte.trim() || null,
           source: suggestion ? 'off' : 'manual',
         })
-      } else if (sorteTouched && (sorte.trim() || null) !== (target.sorte ?? null)) {
-        target = await api.updateProduct(target.id, { sorte: sorte.trim() || null })
+      } else {
+        const changes: { sorte?: string | null; package_amount?: number } = {}
+        if (sorteTouched && (sorte.trim() || null) !== (target.sorte ?? null)) changes.sorte = sorte.trim() || null
+        if (askPkg && typedPkg && typedPkg > 0) changes.package_amount = typedPkg
+        if (Object.keys(changes).length > 0) target = await api.updateProduct(target.id, changes)
       }
       await api.bookIn({ product_id: target.id, location_id: locationId, quantity, best_before: mhd || null })
       try {
@@ -127,7 +165,27 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
 
       <section className="form-section">
         <h2>Wie viel?</h2>
-        <QuantityStepper value={qty} onChange={setQty} unit={unit} />
+        {pkg !== null && (
+          <div className="segmented package-mode" role="radiogroup" aria-label="Menge angeben in">
+            <button type="button" role="radio" aria-checked={countPackages} className={countPackages ? 'is-selected' : ''} onClick={() => chooseByPackage(true)}>
+              {packageWord(unit, 2)}
+            </button>
+            <button type="button" role="radio" aria-checked={!countPackages} className={!countPackages ? 'is-selected' : ''} onClick={() => chooseByPackage(false)}>
+              {unit}
+            </button>
+          </div>
+        )}
+        <QuantityStepper
+          value={qty}
+          onChange={setQty}
+          unit={unit}
+          label={countPackages ? packageWord(unit, parseQuantity(qty) === 1 ? 1 : 2) : undefined}
+        />
+        {countPackages && pkg && parseQuantity(qty) !== null && (
+          <p className="muted package-hint">
+            = {formatQuantity((parseQuantity(qty) ?? 0) * pkg, unit)} ({formatQuantity(pkg, unit)} pro {word})
+          </p>
+        )}
         {isNew && (
           <div className="unit-row" role="radiogroup" aria-label="Einheit">
             {UNITS.map((u) => (
@@ -137,12 +195,32 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
                 role="radio"
                 aria-checked={unit === u}
                 className={`unit-chip ${unit === u ? 'is-selected' : ''}`}
-                onClick={() => setUnit(u)}
+                onClick={() => chooseUnit(u)}
               >
                 {u}
               </button>
             ))}
           </div>
+        )}
+        {askPkg && (
+          <label className="field package-field">
+            <span>
+              Inhalt pro {word} <span className="optional">optional</span>
+            </span>
+            <span className="min-stock-form__input">
+              <input
+                inputMode="decimal"
+                placeholder={unit === 'ml' ? 'z. B. 700' : unit === 'l' ? 'z. B. 0,7' : unit === 'g' ? 'z. B. 500' : 'z. B. 1'}
+                value={pkgText}
+                onChange={(e) => {
+                  setPkgText(e.target.value)
+                  setPkgTouched(true)
+                }}
+                aria-label={`Inhalt pro ${word}`}
+              />
+              <span>{unit}</span>
+            </span>
+          </label>
         )}
       </section>
 

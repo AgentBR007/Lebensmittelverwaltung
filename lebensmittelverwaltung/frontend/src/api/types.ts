@@ -33,6 +33,7 @@ export interface Product {
   image_url: string | null
   package_size: string | null
   unit: Unit
+  package_amount: number | null
   min_stock: number | null
   sorte: string | null
   source: 'off' | 'manual'
@@ -72,6 +73,7 @@ export interface ProductCreate {
   image_url?: string | null
   package_size?: string | null
   unit: Unit
+  package_amount?: number | null
   sorte?: string | null
   source: 'off' | 'manual'
 }

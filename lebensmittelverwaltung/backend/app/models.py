@@ -55,6 +55,8 @@ class Product(Base):
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     package_size: Mapped[str | None] = mapped_column(String(100), nullable=True)  # z. B. "500 g"
     unit: Mapped[str] = mapped_column(String(10), nullable=False, default="Stk")
+    # Inhalt einer Flasche/Packung in der Einheit des Produkts (z. B. 700 bei ml); NULL = unbekannt
+    package_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Mindestbestand über alle Lagerorte; NULL = nicht überwacht
     min_stock: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Allgemeine Sorte, z. B. "Weißer Rum" – verknüpft Produkte mit Rezeptzutaten
