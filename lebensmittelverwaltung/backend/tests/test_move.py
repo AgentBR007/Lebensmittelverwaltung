@@ -92,3 +92,34 @@ def test_move_bumps_revision(client, locations):
     before = client.get("/api/revision").json()["revision"]
     move(client, pid, pantry, fridge, 1)
     assert client.get("/api/revision").json()["revision"] > before
+
+
+def test_move_keeps_each_bottles_own_mhd(client, locations):
+    """Drei Flaschen mit drei MHDs bleiben nach dem Umlagern drei MHDs."""
+    cellar, fridge = locations["vorratsschrank"], locations["kuehlschrank"]
+    pid = mk(client, "Sekt")
+    book(client, pid, cellar, 1, "2027-01-10")
+    book(client, pid, cellar, 1, "2026-12-30")
+    book(client, pid, cellar, 1, "2027-03-01")
+    r = client.post(
+        "/api/stock/move",
+        json={"product_id": pid, "from_location_id": cellar, "to_location_id": fridge, "quantity": 3, "keep_best_before": True},
+    )
+    assert r.status_code == 200, r.text
+    got = by_location(r.json())
+    assert cellar not in got
+    assert sorted(got[fridge]) == [(1.0, "2026-12-30"), (1.0, "2027-01-10"), (1.0, "2027-03-01")]
+
+
+def test_move_part_keeping_mhd_takes_oldest_first(client, locations):
+    cellar, fridge = locations["vorratsschrank"], locations["kuehlschrank"]
+    pid = mk(client, "Sekt")
+    book(client, pid, cellar, 2, "2027-03-01")
+    book(client, pid, cellar, 1, "2026-12-30")
+    r = client.post(
+        "/api/stock/move",
+        json={"product_id": pid, "from_location_id": cellar, "to_location_id": fridge, "quantity": 2, "keep_best_before": True},
+    )
+    got = by_location(r.json())
+    assert sorted(got[fridge]) == [(1.0, "2026-12-30"), (1.0, "2027-03-01")]
+    assert got[cellar] == [(1.0, "2027-03-01")]

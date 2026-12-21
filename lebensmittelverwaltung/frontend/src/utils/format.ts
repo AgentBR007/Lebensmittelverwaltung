@@ -102,3 +102,35 @@ export function matchesQuery(query: string, ...fields: Array<string | null | und
   const haystack = fold(fields.filter(Boolean).join(' '))
   return words.every((w) => haystack.includes(w))
 }
+
+/** Eingetippte Ziffern als TT.MM.JJJJ darstellen: "2412" → "24.12" */
+export function formatDateDigits(digits: string): string {
+  const d = digits.slice(0, 8)
+  if (d.length <= 2) return d
+  if (d.length <= 4) return `${d.slice(0, 2)}.${d.slice(2)}`
+  return `${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4)}`
+}
+
+/** Deutsches Datum lesen: "24.12.2026", "24.12.26", "241226", "24122026", "1.2.27".
+ *  Gibt ISO (JJJJ-MM-TT) zurück, '' bei leerer Eingabe, null bei unvollständig/ungültig. */
+export function parseGermanDate(input: string): string | null {
+  const text = input.trim()
+  if (!text) return ''
+  let d: number, m: number, y: number
+  const parts = text.split(/[.\-/ ]+/).filter(Boolean)
+  if (parts.length === 3) {
+    ;[d, m, y] = parts.map(Number)
+    if (parts[2].length !== 2 && parts[2].length !== 4) return null
+  } else if (parts.length === 1 && /^\d+$/.test(text) && (text.length === 6 || text.length === 8)) {
+    d = Number(text.slice(0, 2))
+    m = Number(text.slice(2, 4))
+    y = Number(text.slice(4))
+  } else {
+    return null
+  }
+  if (![d, m, y].every(Number.isInteger)) return null
+  if (y < 100) y += 2000
+  const date = new Date(y, m - 1, d)
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null
+  return toIsoDate(date)
+}

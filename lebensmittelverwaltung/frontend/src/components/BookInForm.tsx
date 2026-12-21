@@ -3,8 +3,9 @@ import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api/client'
 import { useApiData } from '../hooks/useLiveData'
 import { UNITS, type LocationSummary, type ProductSuggestion, type ProductWithStock, type Unit } from '../api/types'
-import { addDays, addMonths, formatDate, parseQuantity, toIsoDate } from '../utils/format'
+import { addDays, addMonths, parseQuantity, toIsoDate } from '../utils/format'
 import { LocationPicker, QuantityStepper } from './common'
+import { MhdInput } from './MhdInput'
 import { guessSorte, SorteInput } from './SorteInput'
 
 export interface BookedInfo {
@@ -44,6 +45,7 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
   const [unit, setUnit] = useState<Unit>(product?.unit ?? 'Stk')
   const [qty, setQty] = useState('1')
   const [mhd, setMhd] = useState('')
+  const [mhdInvalid, setMhdInvalid] = useState(false)
   const [name, setName] = useState(suggestion?.name ?? '')
   const [brand, setBrand] = useState(suggestion?.brand ?? '')
   const [sorte, setSorte] = useState(product?.sorte ?? '')
@@ -70,6 +72,7 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
     if (quantity === null) return setError('Bitte eine gültige Menge eingeben, z. B. 1 oder 1,5.')
     if (!locationId) return setError('Bitte einen Lagerort wählen.')
     if (isNew && !name.trim()) return setError('Bitte einen Produktnamen eingeben.')
+    if (mhdInvalid) return setError('Bitte das MHD als TT.MM.JJJJ eingeben oder das Feld leeren.')
 
     setBusy(true)
     try {
@@ -174,32 +177,7 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
         <h2>
           Mindestens haltbar bis <span className="optional">optional</span>
         </h2>
-        <div className="mhd-row">
-          {/* Anzeige immer im deutschen Format; darüber liegt das unsichtbare
-              native Datumsfeld, das beim Antippen den System-Picker öffnet */}
-          <label className={`date-field ${mhd ? 'has-value' : ''}`}>
-            <span aria-hidden="true">{mhd ? formatDate(mhd) : 'TT.MM.JJJJ'}</span>
-            <input
-              type="date"
-              value={mhd}
-              min={toIsoDate(addDays(today, -365))}
-              onChange={(e) => setMhd(e.target.value)}
-              onClick={(e) => {
-                try {
-                  e.currentTarget.showPicker?.()
-                } catch {
-                  /* nicht unterstützt – Browser öffnet selbst */
-                }
-              }}
-              aria-label="Mindesthaltbarkeitsdatum"
-            />
-          </label>
-          {mhd && (
-            <button type="button" className="text-button" onClick={() => setMhd('')}>
-              Entfernen
-            </button>
-          )}
-        </div>
+        <MhdInput value={mhd} onChange={setMhd} onInvalidChange={setMhdInvalid} />
         <div className="quick-dates">
           {quick.map(([label, date]) => {
             const iso = toIsoDate(date)

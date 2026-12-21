@@ -252,8 +252,9 @@ def consume_product(
 def move_stock(session: Session, req: MoveRequest) -> ProductWithStock:
     """Lagert eine Menge von einem Lagerort in einen anderen um.
 
-    Aus dem Quell-Lagerort wird nach MHD ausgebucht (älteste zuerst), im Ziel
-    mit dem neu angegebenen MHD eingebucht. Beides passiert in einer einzigen
+    Aus dem Quell-Lagerort wird nach MHD ausgebucht (älteste zuerst). Im Ziel
+    behält jede Teilmenge ihr bisheriges MHD (keep_best_before) oder die ganze
+    Menge bekommt das neu angegebene MHD. Beides passiert in einer einzigen
     Transaktion: Schlägt etwas fehl, bleibt der Bestand unverändert. Der
     Gesamtbestand des Produkts ändert sich nicht."""
     product = get_product(session, req.product_id)
@@ -266,17 +267,24 @@ def move_stock(session: Session, req: MoveRequest) -> ProductWithStock:
         raise ConflictError(f"Nicht genug Bestand im Quell-Lagerort (vorhanden: {available:g})")
 
     left = req.quantity
+    taken: list[tuple[float, date | None]] = []
     for b in source:
         if left <= EPS:
             break
         take = min(b.quantity, left)
         left = _round(left - take)
+        taken.append((take, b.best_before))
         rest = _round(b.quantity - take)
         if rest <= EPS:
             session.delete(b)
         else:
             b.quantity = rest
-    _add_to_batch(session, req.product_id, req.to_location_id, req.quantity, req.best_before)
+    session.flush()
+    if req.keep_best_before:
+        for take, mhd in taken:
+            _add_to_batch(session, req.product_id, req.to_location_id, take, mhd)
+    else:
+        _add_to_batch(session, req.product_id, req.to_location_id, req.quantity, req.best_before)
     bump_revision(session)
     session.commit()
     return to_product_with_stock(get_product(session, req.product_id))

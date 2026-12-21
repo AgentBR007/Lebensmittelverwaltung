@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.6.5
+
+- Behoben: Beim Umlagern mehrerer Flaschen mit verschiedenen MHDs bekamen alle das älteste MHD. Jetzt behält standardmäßig jede Flasche ihr eigenes MHD („Wie bisher“); die Maske zeigt vorher, welche MHDs mitwandern
+- Wahlweise „Neues MHD für alle“, z. B. beim Auftauen
+- MHD-Feld zum direkten Eintippen: leer, nichts vorausgewählt, Zahlentastatur, Punkte werden automatisch gesetzt („301226“ → 30.12.26); Kalender-Knopf daneben für den System-Kalender
+
 ## 0.6.4
 
 - Neu: „Produkt bearbeiten“ auf der Produktseite – Name, Marke, Packungsgröße und Einheit lassen sich nachträglich korrigieren

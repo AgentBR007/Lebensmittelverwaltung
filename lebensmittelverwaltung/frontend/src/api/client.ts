@@ -103,6 +103,7 @@ export const api = {
     to_location_id: number
     quantity: number
     best_before: string | null
+    keep_best_before?: boolean
   }) => request<ProductWithStock>('stock/move', json(data)),
   createLocation: (data: { name: string; icon: string; color: string }) =>
     request<LocationSummary>('locations', json(data)),

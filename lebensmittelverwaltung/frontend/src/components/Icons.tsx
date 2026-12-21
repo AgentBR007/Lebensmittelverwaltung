@@ -179,3 +179,10 @@ export const MoveIcon = (p: P) => (
     <path d="M4 12h15M14 6.5 19.5 12 14 17.5" />
   </Svg>
 )
+
+export const CalendarIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  </Svg>
+)

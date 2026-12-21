@@ -196,15 +196,18 @@ class BookInRequest(BaseModel):
 
 
 class MoveRequest(BaseModel):
-    """Umlagern: Menge von einem Lagerort in einen anderen. Das MHD wird
-    immer neu angegeben (None = ohne MHD), weil sich die Haltbarkeit durch
-    den neuen Lagerort ändert."""
+    """Umlagern: Menge von einem Lagerort in einen anderen.
+
+    keep_best_before=True: jede umgelagerte Teilmenge behält ihr eigenes MHD
+    (drei Flaschen mit drei MHDs bleiben drei MHDs). Sonst bekommt die ganze
+    Menge das neu angegebene MHD (None = ohne MHD), z. B. beim Auftauen."""
 
     product_id: int
     from_location_id: int
     to_location_id: int
     quantity: float = Field(gt=0, le=100000)
     best_before: date | None = None
+    keep_best_before: bool = False
 
     @model_validator(mode="after")
     def _different_locations(self):

@@ -2116,3 +2116,105 @@ a.secondary-button {
   align-self: flex-start;
   margin: 4px 0 8px;
 }
+
+/* MHD zum Eintippen mit Kalender-Knopf */
+.mhd-input {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 54px;
+  gap: 8px;
+}
+.mhd-input__text {
+  height: 54px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  min-width: 0;
+}
+.mhd-input__text::placeholder {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.mhd-input__text:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.mhd-input__text.is-invalid {
+  border-color: var(--red);
+}
+.mhd-input__calendar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 54px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.mhd-input__calendar:focus-within {
+  border-color: var(--ink);
+}
+.mhd-input__calendar input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mhd-input__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--red);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Umlagern: welche MHDs mitwandern */
+.move-form .segmented {
+  margin-bottom: 12px;
+}
+.move-preview {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+.move-preview__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.move-preview ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.move-preview li {
+  display: flex;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.move-preview__qty {
+  min-width: 64px;
+  font-weight: 700;
+}
+.move-preview__note {
+  margin: 8px 0 0;
+}
+.move-form .segmented {
+  grid-template-columns: 1fr 1fr;
+}

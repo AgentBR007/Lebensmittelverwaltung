@@ -1,5 +1,5 @@
 name: Lebensmittelverwaltung
-version: "0.6.4"
+version: "0.6.5"
 slug: lebensmittelverwaltung
 description: Lebensmittel per Barcode scannen, einbuchen und ausbuchen
 url: https://github.com/AgentBR007/Lebensmittelverwaltung

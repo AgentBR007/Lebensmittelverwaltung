@@ -6,6 +6,7 @@ import { addDays, addMonths, formatDate, formatQuantity, parseQuantity, toIsoDat
 import { tintVars } from '../utils/locations'
 import { LocationPicker, QuantityStepper } from './common'
 import { LOCATION_ICONS } from './Icons'
+import { MhdInput } from './MhdInput'
 
 export interface MovedInfo {
   product: ProductWithStock
@@ -21,18 +22,28 @@ interface Props {
   onMoved: (info: MovedInfo) => void
 }
 
-/** Ältestes MHD im Lagerort; '' = dort hat keine Charge ein MHD */
-function oldestMhd(product: ProductWithStock, locationId: number | null): string {
-  if (!locationId) return ''
-  return (
-    product.batches
-      .filter((b) => b.location_id === locationId && b.best_before)
-      .map((b) => b.best_before as string)
-      .sort()[0] ?? ''
-  )
+/** Was beim Umlagern mitwandert: älteste MHDs zuerst, jede Teilmenge mit ihrem MHD */
+export function movePreview(
+  product: ProductWithStock,
+  locationId: number | null,
+  quantity: number | null,
+): Array<{ quantity: number; mhd: string | null }> {
+  if (!locationId || !quantity || quantity <= 0) return []
+  const out: Array<{ quantity: number; mhd: string | null }> = []
+  let left = quantity
+  // Die Chargen kommen vom Server schon sortiert: ältestes MHD zuerst, ohne MHD zuletzt
+  for (const b of product.batches.filter((x) => x.location_id === locationId)) {
+    if (left <= 1e-9) break
+    const take = Math.min(b.quantity, left)
+    left = Math.round((left - take) * 1000) / 1000
+    const same = out.find((o) => o.mhd === (b.best_before ?? null))
+    if (same) same.quantity = Math.round((same.quantity + take) * 1000) / 1000
+    else out.push({ quantity: take, mhd: b.best_before ?? null })
+  }
+  return out
 }
 
-/** Umlagern: von → nach, Menge und MHD (mit dem bisherigen vorausgefüllt, aber änderbar). */
+/** Umlagern: von → nach, Menge; MHDs bleiben wie bisher (jede Flasche ihr eigenes) oder bekommen ein neues. */
 export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) {
   const stockAt = (locId: number) =>
     product.batches.filter((b) => b.location_id === locId).reduce((sum, b) => sum + b.quantity, 0)
@@ -42,14 +53,16 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
   const [fromId, setFromId] = useState<number | null>(initialFrom)
   const [toId, setToId] = useState<number | null>(null)
   const [qty, setQty] = useState('1')
-  const [mhd, setMhd] = useState(oldestMhd(product, initialFrom)) // '' = ohne MHD
+  const [keepMhd, setKeepMhd] = useState(true)
+  const [mhd, setMhd] = useState('') // nur bei „Neues MHD“; '' = ohne MHD
+  const [mhdInvalid, setMhdInvalid] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const available = fromId ? stockAt(fromId) : 0
   const fromLoc = locations.find((l) => l.id === fromId)
   const toLoc = locations.find((l) => l.id === toId)
-  const previous = oldestMhd(product, fromId)
+  const preview = movePreview(product, fromId, Math.min(parseQuantity(qty) ?? 0, available))
   const FromIcon = fromLoc ? (LOCATION_ICONS[fromLoc.icon] ?? LOCATION_ICONS.pantry) : null
 
   const today = new Date()
@@ -62,7 +75,6 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
 
   const pickFrom = (id: number) => {
     setFromId(id)
-    setMhd(oldestMhd(product, id))
     if (id === toId) setToId(null)
     const have = stockAt(id)
     if ((parseQuantity(qty) ?? 0) > have) setQty(formatQuantity(have))
@@ -80,9 +92,17 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
     if (!toId) return setError('Bitte wählen, wohin die Ware kommt.')
     if (quantity === null) return setError('Bitte eine gültige Menge eingeben, z. B. 1 oder 1,5.')
     if (quantity > available + 1e-9) return setError(`Im ${fromLoc?.name} sind nur ${formatQuantity(available, product.unit)}.`)
+    if (!keepMhd && mhdInvalid) return setError('Bitte das MHD als TT.MM.JJJJ eingeben oder das Feld leeren.')
     setBusy(true)
     try {
-      await api.moveStock({ product_id: product.id, from_location_id: fromId, to_location_id: toId, quantity, best_before: mhd || null })
+      await api.moveStock({
+        product_id: product.id,
+        from_location_id: fromId,
+        to_location_id: toId,
+        quantity,
+        best_before: keepMhd ? null : mhd || null,
+        keep_best_before: keepMhd,
+      })
       onMoved({ product, fromId, toId, quantity })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Umlagern fehlgeschlagen.')
@@ -128,40 +148,46 @@ export function MoveForm({ product, locations, defaultFromId, onMoved }: Props) 
       <section className="form-section">
         <h2>Mindestens haltbar bis</h2>
         {hint && <p className="note note--info">{hint}</p>}
-        <div className="mhd-row">
-          <label className={`date-field ${mhd ? 'has-value' : ''}`}>
-            <span aria-hidden="true">{mhd ? formatDate(mhd) : 'ohne MHD'}</span>
-            <input
-              type="date"
-              value={mhd}
-              min={toIsoDate(addDays(today, -365))}
-              onChange={(e) => setMhd(e.target.value)}
-              onClick={(e) => {
-                try {
-                  e.currentTarget.showPicker?.()
-                } catch {
-                  /* nicht unterstützt – Browser öffnet selbst */
-                }
-              }}
-              aria-label="Mindesthaltbarkeitsdatum"
-            />
-          </label>
-          {mhd !== previous && (
-            <button type="button" className="text-button" onClick={() => setMhd(previous)}>
-              Wie bisher
-            </button>
-          )}
-        </div>
-        <div className="quick-dates quick-dates--wrap">
-          {quick.map(([label, iso]) => (
-            <button key={label} type="button" className={`unit-chip ${mhd === iso ? 'is-selected' : ''}`} onClick={() => setMhd(iso)}>
-              {label}
-            </button>
-          ))}
-          <button type="button" className={`unit-chip ${mhd === '' ? 'is-selected' : ''}`} onClick={() => setMhd('')}>
-            Ohne MHD
+        <div className="segmented" role="radiogroup" aria-label="MHD beim Umlagern">
+          <button type="button" role="radio" aria-checked={keepMhd} className={keepMhd ? 'is-selected' : ''} onClick={() => setKeepMhd(true)}>
+            Wie bisher
+          </button>
+          <button type="button" role="radio" aria-checked={!keepMhd} className={!keepMhd ? 'is-selected' : ''} onClick={() => setKeepMhd(false)}>
+            Neues MHD für alle
           </button>
         </div>
+
+        {keepMhd ? (
+          preview.length > 0 && (
+            <div className="move-preview">
+              <p className="move-preview__title">
+                {preview.length > 1 ? 'Jede Menge behält ihr eigenes MHD:' : 'Das MHD bleibt erhalten:'}
+              </p>
+              <ul>
+                {preview.map((p) => (
+                  <li key={p.mhd ?? 'ohne'}>
+                    <span className="move-preview__qty">{formatQuantity(p.quantity, product.unit)}</span>
+                    <span>{p.mhd ? `bis ${formatDate(p.mhd)}` : 'ohne MHD'}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        ) : (
+          <>
+            <MhdInput value={mhd} onChange={setMhd} onInvalidChange={setMhdInvalid} />
+            <div className="quick-dates quick-dates--wrap">
+              {quick.map(([label, iso]) => (
+                <button key={label} type="button" className={`unit-chip ${mhd === iso ? 'is-selected' : ''}`} onClick={() => setMhd(iso)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="muted move-preview__note">
+              {mhd ? `Alle ${formatQuantity(Math.min(parseQuantity(qty) ?? 0, available), product.unit)} bekommen dieses MHD.` : 'Leer lassen = ohne MHD.'}
+            </p>
+          </>
+        )}
       </section>
 
       {error && (
