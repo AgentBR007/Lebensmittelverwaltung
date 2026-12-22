@@ -26,7 +26,7 @@ def test_dockerignore_keeps_all_app_code():
     ]
     app_files = [
         p.relative_to(ADDON).as_posix()
-        for p in (ADDON / "backend" / "app").rglob("*.py")
+        for p in [*(ADDON / "backend" / "app").rglob("*.py"), *(ADDON / "backend" / "app").rglob("*.js")]
         if "__pycache__" not in p.parts
     ]
     assert app_files, "keine App-Dateien gefunden"

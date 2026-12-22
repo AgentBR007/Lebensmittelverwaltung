@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     # Sensoren an Home Assistant melden (nur im Add-on; Token setzt der Supervisor)
     ha_publish: bool = False
     ha_api_url: str = "http://supervisor/core/api"
+    ha_supervisor_url: str = "http://supervisor"
     ha_token: str | None = None
     ha_publish_interval_seconds: int = 60
 

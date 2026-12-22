@@ -32,6 +32,32 @@ Den Mindestbestand stellst du in der App auf der Produktseite ein (Produkt antip
 
 Alle Produkte mit Mindestbestand (auch ausgebuchte) findest du auf der Startseite unter „Mindestbestände verwalten“. Dort kannst du den Mindestbestand mit „Entfernen“ wieder löschen.
 
+## Karte für das Dashboard
+
+Die Karte „Vorrat“ zeigt Lebensmittel direkt auf dem Home-Assistant-Dashboard und bucht sie ein und aus. Sie wird einmal eingerichtet:
+
+1. Datei [vorrat-karte.js](https://github.com/AgentBR007/Lebensmittelverwaltung/blob/main/lebensmittelverwaltung/backend/app/karte/vorrat-karte.js) herunterladen (Knopf „Download raw file“).
+2. In Home Assistant das Add-on „File editor“ öffnen. Im Ordner, in dem `configuration.yaml` liegt, den Ordner `www` anlegen, falls es ihn noch nicht gibt, und die Datei dort hochladen.
+3. Wurde der Ordner `www` neu angelegt: Home Assistant einmal neu starten.
+4. **Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen:** URL `/local/vorrat-karte.js`, Typ „JavaScript-Modul“. Fehlt der Punkt „Ressourcen“, im eigenen Profil den „Erweiterten Modus“ einschalten.
+5. Seite neu laden (App: schließen und neu öffnen). Dann Dashboard bearbeiten → Karte hinzufügen → „Vorrat“.
+
+Was die Karte zeigt, wird in ihren Einstellungen ausgewählt. Mehrere Karten nebeneinander sind möglich.
+
+- **Minus** bucht 1 Stück aus, das älteste MHD zuerst. Bei ml- und g-Produkten öffnet sich die Auswahl mit Portionen und „Flasche leer“. Acht Sekunden lang gibt es „Rückgängig“.
+- **Plus** fragt Menge, Lagerort und MHD ab.
+- Neue Produkte und das Scannen bleiben in der App („App öffnen“).
+
+Wer die Karte per YAML einträgt:
+
+```yaml
+type: custom:vorrat-karte
+ansicht: lagerort   # ablauf, nachkaufen, lagerort, favoriten, alles
+lagerort: Kühlschrank
+max: 8              # Zeilen bis „Alle anzeigen“
+buchen: true        # false = nur anzeigen
+```
+
 ## Suche
 
 Auf der Startseite „Produkt suchen“ antippen und einen Teil des Namens, der Marke oder des Barcodes eingeben. Umlaute und Groß-/Kleinschreibung sind egal, mehrere Wörter dürfen in beliebiger Reihenfolge stehen. In einem vollen Lagerort gibt es oben zusätzlich ein Suchfeld, das nur diesen Lagerort filtert.

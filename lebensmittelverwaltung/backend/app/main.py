@@ -24,6 +24,9 @@ from .services.off_client import OpenFoodFactsClient
 
 log = logging.getLogger("lebensmittelverwaltung")
 
+CARD_DIR = Path(__file__).parent / "karte"
+CARD_FILES = {"vorrat-karte.js", "vorrat-karte-inhalt.js"}
+
 
 def create_app(
     settings: Settings | None = None,
@@ -55,6 +58,7 @@ def create_app(
                 token=settings.ha_token,
                 warning_days=settings.expiry_warning_days,
                 interval_seconds=settings.ha_publish_interval_seconds,
+                supervisor_url=settings.ha_supervisor_url,
                 transport=ha_transport,
             )
             publisher.start()
@@ -85,8 +89,20 @@ def create_app(
     for r in (system.router, locations.router, products.router, stock.router, recipes.router):
         app.include_router(r, prefix="/api")
 
+    _mount_dashboard_card(app)
     _mount_frontend(app, settings.frontend_dist)
     return app
+
+
+def _mount_dashboard_card(app: FastAPI) -> None:
+    """Dashboard-Karte für Home Assistant (siehe DOCS.md)."""
+
+    @app.get("/karte/{name}", include_in_schema=False)
+    def card(name: str):
+        if name not in CARD_FILES:
+            return JSONResponse(status_code=404, content={"detail": "Nicht gefunden"})
+        # no-cache: nach einem Update soll nie eine alte Karte hängen bleiben
+        return FileResponse(CARD_DIR / name, media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
 
 def _mount_frontend(app: FastAPI, dist: Path | None) -> None:

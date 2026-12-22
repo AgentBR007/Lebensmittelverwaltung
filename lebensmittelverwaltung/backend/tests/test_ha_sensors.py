@@ -204,3 +204,41 @@ def test_publisher_runs_in_app_and_reacts_to_changes(tmp_path, fake_off):
 def test_publisher_disabled_without_token(client):
     assert client.app.state.ha_publisher is None
     assert client.get("/api/info").json()["home_assistant"] is False
+
+
+class FakeSupervisor(FakeHA):
+    """Kennt zusätzlich die Auskunft des Supervisors über das Add-on."""
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/addons/self/info":
+            assert request.headers["authorization"] == "Bearer geheim"
+            return httpx.Response(
+                200,
+                json={"result": "ok", "data": {"slug": "abc_vorrat", "ingress_entry": "/api/hassio_ingress/XYZ"}},
+            )
+        return super().handler(request)
+
+
+def test_card_sensor_tells_path_and_revision(tmp_path):
+    engine = make_engine(f"sqlite:///{tmp_path / 'k.db'}")
+    init_db(engine)
+    fake = FakeSupervisor()
+    pub = HomeAssistantPublisher(
+        make_session_factory(engine), "http://supervisor/core/api", "geheim", transport=httpx.MockTransport(fake.handler)
+    )
+    assert pub.publish_once() is True
+    card = {p: b for p, b, _ in fake.posts}["/core/api/states/sensor.vorrat_karte"]
+    assert card["state"] == "0"
+    assert card["attributes"]["pfad"] == "/api/hassio_ingress/XYZ"
+    assert card["attributes"]["slug"] == "abc_vorrat"
+    assert card["attributes"]["warntage"] == 3
+    pub.stop()
+
+
+def test_card_files_are_served(client):
+    for name in ("vorrat-karte.js", "vorrat-karte-inhalt.js"):
+        r = client.get(f"/karte/{name}")
+        assert r.status_code == 200
+        assert r.headers["content-type"].startswith("text/javascript")
+        assert r.headers["cache-control"] == "no-cache"
+    assert client.get("/karte/main.py").status_code == 404

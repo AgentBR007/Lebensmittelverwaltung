@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.8.0
+
+- Neu: Karte „Vorrat“ für das Home-Assistant-Dashboard. Sie zeigt einen Lagerort, ausgewählte Produkte, „Läuft bald ab“, „Nachkaufen“ oder den gesamten Bestand – mit Plus und Minus zum direkten Ein- und Ausbuchen und „Rückgängig“ nach dem Ausbuchen
+- Die Karte muss einmal eingerichtet werden, Anleitung unter „Dokumentation“. Danach kommen Neuerungen mit jedem Add-on-Update
+- Neuer Sensor `sensor.vorrat_karte` (nur für die Karte)
+- „Vorrat“ ist jetzt auch für Home-Assistant-Benutzer ohne Admin-Rechte freigegeben, sonst könnten sie die Karte nicht nutzen
+
 ## 0.7.0
 
 - Neu: Flaschen- bzw. Packungsgröße bei Produkten in ml, l, g oder kg („Inhalt pro Flasche“, z. B. 700 ml)

@@ -6,6 +6,9 @@ Das Add-on meldet drei Sensoren an Home Assistant:
 - ``sensor.vorrat_mhd_bald``              – Produkte, deren MHD in den nächsten Tagen endet
 - ``sensor.vorrat_mhd_abgelaufen``        – Produkte mit abgelaufenem MHD
 
+Dazu kommt ``sensor.vorrat_karte`` für die Dashboard-Karte: Wert = Änderungsstand,
+Attribute = Weg zum Add-on. Ändert sich der Wert, lädt die Karte neu.
+
 Wert = Anzahl der Produkte, Attribut ``produkte`` = Liste mit Details.
 Ein Hintergrund-Thread meldet sofort nach jeder Änderung und zusätzlich
 regelmäßig (damit die Sensoren nach einem Neustart von Home Assistant
@@ -25,6 +28,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload, sessionmaker
 
+from .. import __version__
 from ..models import Product, StockBatch, StorageLocation
 from .revision import get_revision
 
@@ -33,6 +37,7 @@ log = logging.getLogger(__name__)
 ENTITY_MIN_STOCK = "sensor.vorrat_unter_mindestbestand"
 ENTITY_EXPIRING = "sensor.vorrat_mhd_bald"
 ENTITY_EXPIRED = "sensor.vorrat_mhd_abgelaufen"
+ENTITY_CARD = "sensor.vorrat_karte"
 
 
 def _num(q: float) -> float | int:
@@ -130,11 +135,14 @@ class HomeAssistantPublisher:
         token: str,
         warning_days: int = 3,
         interval_seconds: int = 60,
+        supervisor_url: str = "http://supervisor",
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._factory = session_factory
         self._warning_days = warning_days
         self._interval = interval_seconds
+        self._supervisor_url = supervisor_url.rstrip("/")
+        self._addon: dict[str, str] | None = None
         self._client = httpx.Client(
             base_url=api_url.rstrip("/"),
             headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
@@ -181,6 +189,9 @@ class HomeAssistantPublisher:
         """Berechnet und meldet alle Sensoren. Gibt True zurück, wenn alles ankam."""
         with self._factory() as session:
             sensors = compute_sensors(session, warning_days=self._warning_days)
+            revision = get_revision(session)
+        if card := self._card_sensor(revision):
+            sensors[ENTITY_CARD] = card
         payload = json.dumps(sensors, sort_keys=True, ensure_ascii=False)
         if not force and payload == self._last_payload:
             return True
@@ -201,6 +212,30 @@ class HomeAssistantPublisher:
             self._failing = False
             self._last_payload = payload
         return ok
+
+    def _card_sensor(self, revision: int) -> dict[str, Any] | None:
+        """Sagt der Dashboard-Karte, unter welchem Pfad das Add-on erreichbar ist."""
+        if self._addon is None:
+            try:
+                resp = self._client.get(f"{self._supervisor_url}/addons/self/info")
+                resp.raise_for_status()
+                data = resp.json()["data"]
+                self._addon = {"slug": data["slug"], "pfad": data["ingress_entry"].rstrip("/")}
+            except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                # Die übrigen Sensoren laufen weiter, nächster Versuch beim nächsten Melden
+                log.debug("Add-on-Infos für die Dashboard-Karte nicht lesbar: %s", exc)
+                return None
+            log.info("Dashboard-Karte bereit")
+        return {
+            "state": str(revision),
+            "attributes": {
+                "friendly_name": "Vorrat Karte",
+                "icon": "mdi:view-dashboard-outline",
+                "version": __version__,
+                "warntage": self._warning_days,
+                **self._addon,
+            },
+        }
 
     def _log_failure(self, message: str) -> None:
         # Nur beim ersten Fehler laut loggen, nicht jede Minute

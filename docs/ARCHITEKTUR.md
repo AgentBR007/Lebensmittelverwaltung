@@ -66,6 +66,8 @@ Die App fragt alle 4 Sekunden `GET /api/revision` ab, außerdem beim Zurückkehr
 
 `app/services/ha_sensors.py` berechnet drei Sensoren (unter Mindestbestand, MHD bald, MHD abgelaufen) und meldet sie per `POST /api/states/<entity>` über die Home-Assistant-API (`homeassistant_api: true`, Token `SUPERVISOR_TOKEN`). Ein Hintergrund-Thread prüft alle 2 Sekunden den Änderungszähler und meldet bei Änderungen sofort, sonst jede Minute. Im Add-on meldet nur der Ingress-Prozess (`LMV_HA_PUBLISH`), damit nichts doppelt kommt. Lokal ohne Token ist das Melden aus. Vorschau: `GET /api/ha/sensors`.
 
+**Dashboard-Karte:** `app/karte/vorrat-karte.js` ist die Ladedatei, die der Nutzer einmalig nach `/config/www` legt. Sie liest aus `sensor.vorrat_karte` den Ingress-Pfad des Add-ons, öffnet über Home Assistant eine Ingress-Sitzung (`supervisor/ingress/session`, bei älteren Versionen `supervisor/api`) und lädt `vorrat-karte-inhalt.js` aus dem Add-on. Der Wert des Sensors ist der Änderungszähler: Ändert er sich, lädt die Karte neu. Damit Benutzer ohne Admin-Rechte sie nutzen können, steht `panel_admin: false` in der `config.yaml`. Das Add-on braucht keinen Zugriff auf den Konfigurationsordner.
+
 ## Datenmodell
 
 ```
