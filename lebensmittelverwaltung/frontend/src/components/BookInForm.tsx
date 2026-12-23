@@ -8,6 +8,7 @@ import { isMeasured, packageWord, parsePackageAmount } from '../utils/packages'
 import { LocationPicker, QuantityStepper } from './common'
 import { MhdInput } from './MhdInput'
 import { guessSorte, SorteInput } from './SorteInput'
+import { StockHint } from './StockHint'
 
 export interface BookedInfo {
   product: ProductWithStock
@@ -161,6 +162,7 @@ export function BookInForm({ product, suggestion, barcode, locations, defaultLoc
       <section className="form-section">
         <h2>Wohin?</h2>
         <LocationPicker locations={locations} value={locationId} onChange={setLocationId} />
+        {product && <StockHint product={product} locations={locations} locationId={locationId} />}
       </section>
 
       <section className="form-section">

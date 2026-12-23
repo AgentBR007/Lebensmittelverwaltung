@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigationType, useSearchParams } from 'react-router-dom'
 
 import { api, ApiError } from '../api/client'
 import type { ProductWithStock } from '../api/types'
 import { PageHeader, ProductImage } from '../components/common'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
+import { useRememberedText } from '../hooks/usePageMemory'
 import { useToast } from '../hooks/useToast'
 import { formatQuantity } from '../utils/format'
 
@@ -29,8 +30,9 @@ function placeSummary(p: ProductWithStock, names: Map<number, string>): string {
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
   const filter = (params.get('filter') as Filter) || 'all'
-  const [text, setText] = useState(params.get('q') ?? '')
+  const [text, setText] = useRememberedText(params.get('q') ?? '')
   const [query, setQuery] = useState(text)
+  const cameBack = useNavigationType() === 'POP' // dann nicht ins Suchfeld springen
   const { locations } = useLocations()
   const { refresh } = useLive()
   const toast = useToast()
@@ -73,7 +75,7 @@ export function SearchPage() {
         className="search-input"
         type="search"
         enterKeyHint="search"
-        autoFocus={filter !== 'min_stock'}
+        autoFocus={filter !== 'min_stock' && !cameBack}
         autoComplete="off"
         placeholder="Name, Marke oder Barcode"
         value={text}

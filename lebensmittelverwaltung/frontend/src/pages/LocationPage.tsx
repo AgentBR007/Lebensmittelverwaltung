@@ -6,6 +6,7 @@ import { ExpiryBadge, PageHeader, ProductImage, ScanButton } from '../components
 import { MinusIcon, MoveIcon } from '../components/Icons'
 import { useApiData, useLive } from '../hooks/useLiveData'
 import { useLocations } from '../hooks/useLocations'
+import { useRememberedText } from '../hooks/usePageMemory'
 import { useToast } from '../hooks/useToast'
 import { formatQuantity, matchesQuery, productCount } from '../utils/format'
 import { tintVars } from '../utils/locations'
@@ -21,7 +22,7 @@ export function LocationPage() {
   const { refresh } = useLive()
   const toast = useToast()
   const [busyId, setBusyId] = useState<number | null>(null)
-  const [filter, setFilter] = useState('')
+  const [filter, setFilter] = useRememberedText()
   const shown = data?.filter((p) => matchesQuery(filter, p.name, p.brand))
 
   const [sheetFor, setSheetFor] = useState<ProductWithStock | null>(null)

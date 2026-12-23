@@ -2368,3 +2368,26 @@ a.secondary-button {
   font-weight: 400;
   color: var(--ink-3);
 }
+
+/* ---------- Einbuchen: schon vorhandener Bestand ---------- */
+
+.stock-hint {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #e8eeef;
+}
+.stock-hint.is-present {
+  background: var(--orange-soft);
+  color: #6e3d08;
+}
+.stock-hint p {
+  margin: 0;
+}
+.stock-hint.is-present p:first-child {
+  font-size: 1.1rem;
+}
+.stock-hint .stock-hint__other {
+  margin-top: 4px;
+  font-size: 0.92rem;
+}

@@ -6,6 +6,7 @@ import type { RecipeSummary } from '../api/types'
 import { PlusIcon } from '../components/Icons'
 import { PageHeader } from '../components/common'
 import { useApiData } from '../hooks/useLiveData'
+import { useRememberedText } from '../hooks/usePageMemory'
 import { missingText } from '../utils/recipes'
 
 const GROUPS: Array<[string, (r: RecipeSummary) => boolean]> = [
@@ -16,8 +17,8 @@ const GROUPS: Array<[string, (r: RecipeSummary) => boolean]> = [
 ]
 
 export function RecipesPage() {
-  const [text, setText] = useState('')
-  const [query, setQuery] = useState('')
+  const [text, setText] = useRememberedText()
+  const [query, setQuery] = useState(text)
   useEffect(() => {
     const t = window.setTimeout(() => setQuery(text), 200)
     return () => window.clearTimeout(t)

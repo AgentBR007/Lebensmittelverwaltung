@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.9.0
+
+- Neu: Beim Einbuchen steht direkt unter dem Lagerort, wie viel von dem Produkt dort schon liegt, dazu die Mengen an anderen Lagerorten. Beim Wechsel des Lagerorts passt sich die Anzeige an
+- Behoben: Wer in einer Liste ein Produkt oder Rezept öffnet und zurückgeht, landet wieder an derselben Stelle statt ganz oben. Auch der eingegebene Suchtext bleibt erhalten
+
 ## 0.8.0
 
 - Neu: Karte „Vorrat“ für das Home-Assistant-Dashboard. Sie zeigt einen Lagerort, ausgewählte Produkte, „Läuft bald ab“, „Nachkaufen“ oder den gesamten Bestand – mit Plus und Minus zum direkten Ein- und Ausbuchen und „Rückgängig“ nach dem Ausbuchen

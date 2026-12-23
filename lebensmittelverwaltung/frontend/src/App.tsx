@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-d
 import { ConnectionBanner } from './components/common'
 import { LiveDataProvider } from './hooks/useLiveData'
 import { LocationsProvider } from './hooks/useLocations'
+import { ScrollMemory } from './hooks/usePageMemory'
 import { ToastProvider } from './hooks/useToast'
 import { BarcodePage } from './pages/BarcodePage'
 import { HomePage } from './pages/HomePage'
@@ -30,6 +31,7 @@ export function App() {
       <LocationsProvider>
         <ToastProvider>
           <HashRouter>
+            <ScrollMemory />
             <ConnectionBanner />
             <Routes>
               <Route path="/" element={<HomePage />} />
