@@ -30,6 +30,24 @@ export default defineConfig(({ mode }) => ({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Menü beim langen Druck auf das App-Symbol (Android). iOS ignoriert das.
+        shortcuts: [
+          {
+            name: 'Ausbuchen',
+            url: './#/scan?modus=aus',
+            icons: [{ src: 'shortcut-aus.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Einbuchen',
+            url: './#/scan',
+            icons: [{ src: 'shortcut-ein.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Umlagern',
+            url: './#/scan?modus=umlagern',
+            icons: [{ src: 'shortcut-umlagern.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
       },
       workbox: {
         navigateFallback: 'index.html',

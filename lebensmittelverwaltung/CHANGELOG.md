@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.9.1
+
+- Neu (Android): Langer Druck auf das App-Symbol zeigt „Ausbuchen“, „Einbuchen“ und „Umlagern“ und öffnet direkt den passenden Scanner
+- Anleitung für eine Kachel „Ausbuchen“ im Android-Schnellmenü über die Home-Assistant-App, siehe „Dokumentation“
+
 ## 0.9.0
 
 - Neu: Beim Einbuchen steht direkt unter dem Lagerort, wie viel von dem Produkt dort schon liegt, dazu die Mengen an anderen Lagerorten. Beim Wechsel des Lagerorts passt sich die Anzeige an

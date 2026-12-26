@@ -58,6 +58,33 @@ max: 8              # Zeilen bis „Alle anzeigen“
 buchen: true        # false = nur anzeigen
 ```
 
+## Schnell zum Scanner (Android)
+
+**Langer Druck auf das App-Symbol:** zeigt „Ausbuchen“, „Einbuchen“ und „Umlagern“. Dafür muss die App über Chrome installiert sein („App installieren“). Nach einem Update kann es etwas dauern, bis das Menü erscheint.
+
+**Kachel im Schnellmenü:** geht über die Home-Assistant-App. In Home Assistant ein Skript anlegen und `mein_handy` sowie die Adresse anpassen:
+
+```yaml
+alias: Vorrat ausbuchen
+icon: mdi:barcode-scan
+mode: single
+sequence:
+  - action: notify.mobile_app_mein_handy
+    data:
+      message: command_activity
+      data:
+        intent_action: android.intent.action.VIEW
+        intent_uri: "https://homeassistant.local:8443/#/scan?modus=aus"
+        ttl: 0
+        priority: high
+```
+
+1. Skript einmal ausführen. Die Home-Assistant-App fragt nach „Über anderen Apps einblenden“: erlauben.
+2. In der Home-Assistant-App unter **Einstellungen → Companion App → Kacheln verwalten** eine Kachel mit diesem Skript anlegen.
+3. Schnellmenü herunterziehen, bearbeiten und die Home-Assistant-Kachel nach oben ziehen.
+
+Das Skript öffnet den Scanner immer auf dem eingetragenen Handy. Jedes weitere Handy braucht ein eigenes Skript.
+
 ## Suche
 
 Auf der Startseite „Produkt suchen“ antippen und einen Teil des Namens, der Marke oder des Barcodes eingeben. Umlaute und Groß-/Kleinschreibung sind egal, mehrere Wörter dürfen in beliebiger Reihenfolge stehen. In einem vollen Lagerort gibt es oben zusätzlich ein Suchfeld, das nur diesen Lagerort filtert.
